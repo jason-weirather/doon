@@ -1,4 +1,4 @@
-"""Small native-command pipelines; validation is never an execution sandbox.
+"""Catalog-driven native-command pipelines; validation is never an execution sandbox.
 
 Arguments are literal values or explicit references, not shell fragments. The
 renderer quotes every argument and emits the Bash that the confined runner uses.
@@ -15,30 +15,13 @@ import shutil
 import sys
 from typing import Any
 
+from .catalog import CATALOG, COMMANDS, validate_added
 from .errors import ContractError
 
 
-COMMANDS = (
-    "cat", "sort", "uniq", "cut", "wc", "head", "tail", "grep", "sed", "tr",
-    "comm", "join", "find", "awk", "jq", "mlr", "printf",
-)
 MAX_STAGES = 16
 MAX_ARGUMENTS = 128
 MAX_ARGUMENT_LENGTH = 8192
-
-_NOTES = {
-    "sort": "Use stdout, not -o. GNU and BSD options differ; options are not probed.",
-    "uniq": "Use stdin/stdout or one input operand; do not name an output operand.",
-    "head": "An expected upstream SIGPIPE is accepted only when downstream stages succeed.",
-    "tail": "Finite reads only; follow mode is unsupported.",
-    "grep": "Exit 1 means no matches, not an execution error; use -e for parameter patterns.",
-    "sed": "No in-place editing. Expressions remain untrusted and confined.",
-    "find": "No exec, deletion, or file-output actions. Use declared input references.",
-    "awk": "Expressions remain untrusted and confined; no extension/include options.",
-    "jq": "Available only if installed. Use structured JSON parsing, not text-field splitting.",
-    "mlr": "Available only if installed. CSV-aware processing; no in-place editing.",
-    "bash": "Trusted pipeline runtime only; cannot be requested as a pipeline stage.",
-}
 
 
 def discover_commands(names: Sequence[str] | None = None) -> dict[str, dict[str, Any]]:
@@ -48,8 +31,8 @@ def discover_commands(names: Sequence[str] | None = None) -> dict[str, dict[str,
     version, flag, or data interpretation has been tested. Absolute executable
     paths retain their symlink spelling (which can affect multicall binaries).
     """
-    selected = list(COMMANDS) if names is None else names
-    if (not isinstance(selected, (list, tuple)) or len(selected) > 32
+    selected = list(CATALOG) if names is None else names
+    if (not isinstance(selected, (list, tuple)) or (names is not None and len(selected) > 32)
             or any(not isinstance(name, str) or not name or len(name) > 64 for name in selected)):
         raise ContractError("Command discovery requires at most 32 short command names.")
     search_path = os.pathsep.join(
@@ -58,18 +41,23 @@ def discover_commands(names: Sequence[str] | None = None) -> dict[str, dict[str,
     )
     result = {}
     for name in dict.fromkeys(selected):
+        known = name in CATALOG or name == "bash"
         supported = name in COMMANDS or name == "bash"
-        located = shutil.which(name, path=search_path) if supported else None
+        located = shutil.which(name, path=search_path) if known else None
         result[name] = {
+            "known": known,
             "supported": supported,
+            "mode": CATALOG[name].mode if name in CATALOG else "runtime" if known else "unknown",
+            "capability": (CATALOG[name].to_dict() if name in CATALOG else None),
             "pipeline_allowed": name in COMMANDS,
             "available": located is not None,
             "path": os.path.abspath(located) if located else None,
             "platform": sys.platform,
             "implementation": "unprobed",
             "features_verified": False,
-            "notes": _NOTES.get(name, "Executable location only; version and options are unprobed.")
-            if supported else "Not in the supported command catalogue; choose an available command.",
+            "notes": ((CATALOG[name].notes if name in CATALOG else "Trusted runtime only.")
+                      or "Executable location only; version and options are unprobed.")
+            if known else "Not in the supported command catalogue; choose an available command.",
         }
     return result
 
@@ -96,6 +84,7 @@ def _check_options(command: str, arguments: Sequence[Any]) -> None:
     Called again after references are substituted, so parameter-supplied options
     cannot bypass these checks. Literal operands after -- are never options.
     """
+    validate_added(command, arguments)
     options = []
     for argument in arguments:
         if argument == "--" and command != "find":
@@ -293,8 +282,9 @@ def render_pipeline(argv_lists: Sequence[Sequence[str]]) -> str:
         status = f"doon_pipeline_status[{index}]"
         accepted = [f"{status} == 0"]
         command = Path(arguments[0]).name
-        if command == "grep":
-            accepted.append(f"{status} == 1")
+        for code in CATALOG[command].statuses:
+            if code != 0:
+                accepted.append(f"{status} == {code}")
         for consumer in range(index + 1, len(argv_lists)):
             consumer_statuses = _early_consumer_statuses(argv_lists[consumer])
             if not consumer_statuses:

@@ -21,9 +21,8 @@ mamba run -n analysis_env sheetbend check --help
 ```
 
 Verify the imported Doon checkout and Sheetbend version before testing. The
-original Doon 0.2 dependency range targets Sheetbend 0.5; reconcile it with the
-installed task API when implementing the integration. Do not downgrade or replace
-the working Sheetbend installation to satisfy a stale pin. For initial source-tree
+current dependency range targets Sheetbend 0.8 and its portable task API. Do not
+downgrade or replace the working Sheetbend installation to satisfy a stale pin. For initial source-tree
 checks, use `PYTHONPATH=src python -m doon` from the activated environment.
 Avoid unrelated dependency/configuration changes, new model downloads, and system
 package installation without approval. Keep credentials and private data out of
@@ -73,6 +72,16 @@ clear purpose; compare correctness, call count, and end-to-end latency. Keep mod
 roles configurable, with finite call/time budgets and no silent transport retries
 or privacy-scope fallback. `studio` is a development resource, not a hard-coded
 production default. Model calls belong in the coordinator, never confined workers.
+
+## Catalog and experiments
+
+`src/doon/catalog.py` is authoritative. Regenerate derived public enums and the
+capability table with `PYTHONPATH=src python experiments/catalog_docs.py --write`;
+check them without `--write`. Known/installed/manual-only are separate states.
+See `docs/tool-catalog.md` and `docs/system-one-assessment.md` before extending
+modes or choosing a production intelligence workflow. Live experiment runners in
+`experiments/` use synthetic inputs, fresh proposals, no recipe store and the actual
+production confinement path. They are opt-in and separate from ordinary pytest.
 
 ## Product direction and boundaries
 

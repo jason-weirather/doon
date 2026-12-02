@@ -15,7 +15,20 @@ def load_schema(name: str = "recipe") -> dict[str, Any]:
     """Return an independent authoritative schema without resolving external references."""
     if name not in {"recipe", "plan", "run", "planner"}:
         raise ValueError("Unknown schema name.")
-    return json.loads(files("doon").joinpath("schemas", f"{name}.schema.json").read_text())
+    schema = json.loads(files("doon").joinpath("schemas", f"{name}.schema.json").read_text())
+    from .catalog import COMMANDS
+
+    def specialize(node):
+        if isinstance(node, dict):
+            if node.get("x-doon-commands"):
+                node["enum"] = list(COMMANDS)
+            for child in node.values():
+                specialize(child)
+        elif isinstance(node, list):
+            for child in node:
+                specialize(child)
+    specialize(schema)
+    return schema
 
 
 def canonical_json(value: Any) -> bytes:

@@ -369,6 +369,7 @@ def test_mac_worker_receives_same_real_path_as_policy(tmp_path, monkeypatch, kin
     """Simulated macOS wiring test; no claim about native Seatbelt enforcement."""
     import doon.sandbox as sandbox_module
     import json
+    import tempfile
 
     real = tmp_path / "private" / "var"
     real.mkdir(parents=True)
@@ -400,7 +401,9 @@ def test_mac_worker_receives_same_real_path_as_policy(tmp_path, monkeypatch, kin
     # by the macOS doctor and strict CI, not by this mock.
     with monkeypatch.context() as patch:
         patch.setattr(sandbox_module.sys, "platform", "darwin")
-        worker = sandbox_module.Sandbox(temporary_directory=tmp_path)
+        # This wiring test is independent of AF_UNIX path-size limits.
+        short_root = tempfile.TemporaryDirectory(prefix="dn-", dir="/tmp")
+        worker = sandbox_module.Sandbox(temporary_directory=short_root.name)
         if kind == "shell":
             with worker.execute_shell([{"argv": ["cat", {"input": 0}]}],
                                       inputs=[aliased_source], parameters={}, context={}) as result:
@@ -409,4 +412,5 @@ def test_mac_worker_receives_same_real_path_as_policy(tmp_path, monkeypatch, kin
             with worker.execute("def run(inputs, output, params, context): pass",
                                 inputs=[aliased_source], parameters={}, context={}) as result:
                 assert result.path.is_file()
+    short_root.cleanup()
     assert len(captures) == 1

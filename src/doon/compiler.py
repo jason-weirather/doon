@@ -278,6 +278,9 @@ class SheetbendCompiler:
                         "invocation_now": request.as_of,
                         "commands": {
                             name: {"available": info.get("available", False),
+                                   "supported": info.get("pipeline_allowed", False),
+                                   "mode": info.get("mode"),
+                                   "capability": info.get("capability"),
                                    "notes": info.get("notes", "unprobed")}
                             for name, info in inventory.items()
                         },

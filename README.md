@@ -24,7 +24,7 @@ experimental implementation, not an independently audited security product. See
 
 ## Install with current Sheetbend
 
-Python **3.13+**, Linux or macOS. Keep your existing Sheetbend 0.5 configuration and
+Python **3.13+**, Linux or macOS. Use Sheetbend 0.8 and keep your existing configuration and
 checkout. With the two repositories beside one another:
 
 ```bash
@@ -188,11 +188,11 @@ is a literal string or a whole input/parameter/time reference. The coordinator b
 those references and quotes them before constructing the actual Bash payload. There
 is no model-authored `eval`, shell interpolation, redirect, loop, or background syntax.
 
-The initial catalog covers `cat`, `sort`, `uniq`, `cut`, `wc`, `head`, `tail`, `grep`,
-`sed`, `tr`, `comm`, `join`, `find`, `awk`, `jq`, `mlr`, and `printf`. Only installed
-commands are available. Bash is the trusted pipeline runtime, not a selectable stage.
-The catalog rejects known incompatible effects such as in-place writes, `sort -o`,
-`find -exec`, and indefinite `tail -f`; it is not a substitute for OS confinement.
+The expanded catalog distinguishes known executables, installed tools, automatic
+invocation modes and manual-only operations. See [the catalog guide](docs/tool-catalog.md)
+and its generated table. Bash is the trusted pipeline runtime, never a selectable
+stage. Added tools use positive invocation grammars; expression tools retain their
+existing checks and still require OS confinement.
 
 Pipeline failures are checked per stage. A normal `grep` no-match is an empty result;
 expected upstream SIGPIPE for supported early consumers is handled explicitly.
@@ -314,3 +314,8 @@ The strict gates turn unavailable integration into failures. Tests distinguish
 orchestration doubles, actual native confinement, and the real Sheetbend/LLM/SDK
 protocol against a loopback test server. They do not test the quality or availability
 of your configured live model. See [recommended commands](docs/testing.md).
+
+Live System One experiments and independently authored synthetic workloads are in
+`experiments/`. See [the assessment](docs/system-one-assessment.md) for reproducible
+commands, measured results, and remaining limits. These experiments use fresh plans
+and the public Sheetbend task API; they do not change the default production planner.

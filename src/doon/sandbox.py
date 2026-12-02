@@ -186,7 +186,9 @@ def _supervise(command: list[str], *, env: dict[str, str], cwd: Path, work: Path
         # worker inode. This supervisor is not a complete macOS daemon tracker.
         try:
             os.killpg(process.pid, signal.SIGKILL)
-        except ProcessLookupError:
+        except (ProcessLookupError, PermissionError):
+            # macOS can reject a group signal even when the owned leader can
+            # be signalled individually. Still kill and verify known processes.
             pass
         if process.poll() is None:
             # Kill the actual leader too, even if it changed its process group.
