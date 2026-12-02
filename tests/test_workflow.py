@@ -3,9 +3,9 @@ import sqlite3
 
 import pytest
 
-from sheetbend_any import Engine, RecipeStore, Request
-from sheetbend_any.errors import CacheError, ContractError
-from sheetbend_any.inspection import inspect_inputs
+from doon import Engine, RecipeStore, Request
+from doon.errors import CacheError, ContractError
+from doon.inspection import inspect_inputs
 
 
 def test_cached_recipe_uses_current_data_without_another_model_call(compiler, sandbox_double, table, tmp_path):
@@ -88,7 +88,7 @@ def test_store_detects_tampering_and_refuses_insecure_storage(recipe, tmp_path):
 
 
 def test_store_eviction_protects_named_recipes(recipe, tmp_path):
-    from sheetbend_any import Recipe
+    from doon import Recipe
     store = RecipeStore(tmp_path / "cache", max_unnamed=1)
     store.save_name("keep", recipe)
     for text in ("another", "newest"):
@@ -100,7 +100,7 @@ def test_store_eviction_protects_named_recipes(recipe, tmp_path):
 
 
 def test_regeneration_is_explicit_and_named_recipes_are_immutable(compiler, recipe, table, tmp_path):
-    from sheetbend_any import Recipe
+    from doon import Recipe
     store = RecipeStore(tmp_path / "cache")
     engine = Engine(compiler=compiler, store=store)
     request = Request.bind("filter", input_paths=[table], output_path="-")

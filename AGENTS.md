@@ -1,8 +1,7 @@
-# Working on any
+# Working on doon
 
-This is a Python 3.13+ library with a thin Click CLI. The executable is `any`, the
-repository is `any`, the distribution is `sheetbend-any`, and the import package is
-`sheetbend_any`. Keep this relationship explicit rather than adding aliases.
+This is a Python 3.13+ library with a thin Click CLI. The repository, distribution,
+Python import package, and executable are all named `doon`. Do not add aliases.
 
 Use pyproject.toml as the sole authored package version. External recipe/plan/run
 contracts belong in the packaged JSON Schemas. Keep useful library workflow stages
@@ -32,7 +31,7 @@ Sheetbend/LLM/SDK integration. Report skipped/unavailable integration honestly.
 
 Run pytest, ruff check ., and a wheel build. Strict release/deployment tests use:
 
-    ANY_REQUIRE_SANDBOX=1 ANY_REQUIRE_INFERENCE=1 pytest
+    DOON_REQUIRE_SANDBOX=1 DOON_REQUIRE_INFERENCE=1 pytest
 
 Do not advertise production security or semantic correctness based solely on
 model-authored fixtures or synthetic boundary probes. Review docs/security.md when

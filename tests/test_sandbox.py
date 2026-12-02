@@ -9,10 +9,10 @@ import sys
 
 import pytest
 
-from sheetbend_any import Limits, Sandbox
-from sheetbend_any._sandbox.platforms import linux_command, macos_profile
-from sheetbend_any.errors import AnyError, ExecutionError, SandboxError
-from sheetbend_any.testing import check_recipe
+from doon import Limits, Sandbox
+from doon._sandbox.platforms import linux_command, macos_profile
+from doon.errors import DoonError, ExecutionError, SandboxError
+from doon.testing import check_recipe
 
 
 @pytest.fixture
@@ -20,8 +20,8 @@ def actual_sandbox():
     sandbox = Sandbox(limits=Limits(timeout_seconds=5))
     try:
         sandbox.doctor()
-    except (AnyError, OSError) as exc:
-        if os.environ.get("ANY_REQUIRE_SANDBOX") == "1":
+    except (DoonError, OSError) as exc:
+        if os.environ.get("DOON_REQUIRE_SANDBOX") == "1":
             pytest.fail(f"Required OS sandbox did not pass: {exc}")
         pytest.skip(f"Actual OS sandbox unavailable: {exc}")
     return sandbox
@@ -65,7 +65,7 @@ def test_macos_profile_escapes_paths_and_denies_broad_effects(tmp_path):
 
 
 def test_missing_backend_fails_closed(monkeypatch):
-    import sheetbend_any._sandbox.platforms as platforms
+    import doon._sandbox.platforms as platforms
     monkeypatch.setattr(platforms.sys, "platform", "linux")
     monkeypatch.setattr(platforms.shutil, "which", lambda name: None)
     with pytest.raises(SandboxError, match="No unsandboxed fallback"):
@@ -81,7 +81,7 @@ def test_real_linux_seccomp_denies_network_process_creation_and_metadata_mutatio
         ctypes.CDLL("libseccomp.so.2")
     except OSError:
         pytest.skip("libseccomp not installed")
-    worker = Path(__file__).parents[1] / "src/sheetbend_any/_sandbox/worker.py"
+    worker = Path(__file__).parents[1] / "src/doon/_sandbox/worker.py"
     target = tmp_path / "target"
     target.write_text("unchanged")
     original_mode = target.stat().st_mode

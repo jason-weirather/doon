@@ -13,7 +13,7 @@ from .contracts import canonical_json, load_schema, parse_json, validate_documen
 from .diagnostics import (
     bounded_visible, provider_error_detail, runtime_versions, safe_exception_detail, transport_hint,
 )
-from .errors import AnyError, ContractError, GenerationError
+from .errors import DoonError, ContractError, GenerationError
 from .recipe import Recipe
 from .request import PathLike, Request
 
@@ -267,7 +267,7 @@ class SheetbendCompiler:
         try:
             with selected.connect(
                 model=chosen_model, requires={"json_schema"}, reasoning=self.reasoning,
-                application="any", tool="compile",
+                application="doon", tool="compile",
             ) as model:
                 for attempt in range(1, self.max_attempts + 1):
                     request.recheck()
@@ -359,7 +359,7 @@ class SheetbendCompiler:
                         "planning_history": history,
                         "generated_at": datetime.now(timezone.utc).isoformat(),
                     })
-        except AnyError:
+        except DoonError:
             raise
         except SheetbendError as exc:
             raise self._failure(exc, stage=f"Sheetbend connection ({selected_label})", public_message=True) from exc

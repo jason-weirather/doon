@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from sheetbend_any import Request
-from sheetbend_any.errors import PermissionError
+from doon import Request
+from doon.errors import PermissionError
 
 
 def test_new_output_probe_leaves_destination_absent_and_cleans_up(tmp_path):
@@ -37,8 +37,8 @@ def test_overwrite_probe_replaces_only_a_private_existing_file(tmp_path, monkeyp
     monkeypatch.setattr(os, "replace", replacement)
     request.preflight()
     assert len(observed) == 1 and observed[0][2] == 0
-    assert observed[0][0].startswith(".any-preflight-")
-    assert observed[0][1].startswith(".any-preflight-")
+    assert observed[0][0].startswith(".doon-preflight-")
+    assert observed[0][1].startswith(".doon-preflight-")
     assert output.read_text() == "keep this"
     assert list(tmp_path.iterdir()) == [output]
 
@@ -65,7 +65,7 @@ def test_output_create_failure_does_not_create_final_file(tmp_path, monkeypatch)
     original = os.open
 
     def denied(path, flags, *args, **kwargs):
-        if isinstance(path, str) and path.startswith(".any-preflight-"):
+        if isinstance(path, str) and path.startswith(".doon-preflight-"):
             raise builtins.PermissionError(13, "Permission denied", path)
         return original(path, flags, *args, **kwargs)
 

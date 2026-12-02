@@ -248,7 +248,7 @@ class Sandbox:
         info = executable.stat()
         roots, _ = runtime_paths()
         data = {
-            "any": __version__, "backend": backend_name(), "python": sys.version,
+            "doon": __version__, "backend": backend_name(), "python": sys.version,
             "executable": str(executable), "executable_identity": [info.st_size, info.st_mtime_ns],
             "kernel": os.uname().release, "limits": asdict(self.limits),
             "runtime_roots": [[str(path), path.stat().st_mtime_ns] for path in roots],
@@ -344,7 +344,7 @@ class Sandbox:
                 item["identity"] = [info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns]
         if not output_suffix.startswith(".") or any(char in output_suffix for char in "/\\\x00"):
             raise ValueError("output_suffix must be a filename suffix, not a path.")
-        with tempfile.TemporaryDirectory(prefix="any-", dir=self.temporary_directory) as temporary:
+        with tempfile.TemporaryDirectory(prefix="doon-", dir=self.temporary_directory) as temporary:
             root = Path(temporary).resolve()
             runtime_roots, _ = runtime_paths()
             if any(root.is_relative_to(path.resolve()) for path in runtime_roots):
@@ -406,7 +406,7 @@ class Sandbox:
                                    "bash": inventory["bash"]["path"], "preflight": preflight,
                                    "executables": [str(path) for path in shell_executables]})
                     self._event("command", level=1, script=script,
-                                phase=context.get("any_phase", "run"),
+                                phase=context.get("doon_phase", "run"),
                                 inputs=[{"host": str(host), "sandbox": visible}
                                         for host, visible in zip(inputs, visible_inputs, strict=True)],
                                 staged_output=visible_output, preflight=preflight)
@@ -427,14 +427,14 @@ class Sandbox:
     def doctor(self) -> dict[str, Any]:
         """Run synthetic boundary canaries and an output round-trip; never contact a model."""
         with self.execute(
-            "def run(inputs, output, params, context):\n    output.write_bytes(b'any-ok')\n",
+            "def run(inputs, output, params, context):\n    output.write_bytes(b'doon-ok')\n",
             inputs=(), parameters={}, context={"now": "2000-01-01T00:00:00+00:00", "input_names": []},
         ) as result:
-            if result.path.read_bytes() != b"any-ok":
+            if result.path.read_bytes() != b"doon-ok":
                 raise SandboxError("Sandbox output round-trip failed.")
-        with tempfile.TemporaryDirectory(prefix="any-doctor-", dir=self.temporary_directory) as temporary:
+        with tempfile.TemporaryDirectory(prefix="doon-doctor-", dir=self.temporary_directory) as temporary:
             source = Path(temporary) / "input.txt"
-            source.write_bytes(b"any-doctor\n")
+            source.write_bytes(b"doon-doctor\n")
             pipeline = [{"argv": ["cat", {"input": 0}]}, {"argv": ["wc", "-l"]}]
             with self.execute_shell(pipeline, inputs=[source], parameters={}, context={}) as result:
                 if result.path.read_bytes().strip() != b"1":

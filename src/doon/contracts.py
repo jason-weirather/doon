@@ -15,7 +15,7 @@ def load_schema(name: str = "recipe") -> dict[str, Any]:
     """Return an independent authoritative schema without resolving external references."""
     if name not in {"recipe", "plan", "run", "planner"}:
         raise ValueError("Unknown schema name.")
-    return json.loads(files("sheetbend_any").joinpath("schemas", f"{name}.schema.json").read_text())
+    return json.loads(files("doon").joinpath("schemas", f"{name}.schema.json").read_text())
 
 
 def canonical_json(value: Any) -> bytes:

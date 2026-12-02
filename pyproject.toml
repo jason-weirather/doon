@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-# Repository: any. Distribution: sheetbend-any. Import: sheetbend_any. Command: any.
-name = "sheetbend-any"
+# Repository, distribution, import package, and command: doon.
+name = "doon"
 version = "0.2.0"
 description = "Plan, inspect, cache, and confine ordinary file-processing command pipelines."
 readme = "README.md"
@@ -23,16 +23,16 @@ dependencies = [
 dev = ["pytest>=8", "ruff>=0.11"]
 
 [project.scripts]
-any = "sheetbend_any.cli:main"
+doon = "doon.cli:main"
 
 [project.urls]
-Repository = "https://github.com/jason-weirather/any"
+Repository = "https://github.com/jason-weirather/doon"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-sheetbend_any = ["schemas/*.json", "py.typed"]
+doon = ["schemas/*.json", "py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

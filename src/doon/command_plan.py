@@ -286,11 +286,11 @@ def render_pipeline(argv_lists: Sequence[Sequence[str]]) -> str:
         "set +e",  # Capture all PIPESTATUS entries before interpreting any failure.
         "set -o pipefail",
         " | \\\n  ".join(shlex.join(arguments) for arguments in argv_lists),
-        'any_pipeline_status=("${PIPESTATUS[@]}")',
-        "any_pipeline_failed=0",
+        'doon_pipeline_status=("${PIPESTATUS[@]}")',
+        "doon_pipeline_failed=0",
     ]
     for index, arguments in enumerate(argv_lists):
-        status = f"any_pipeline_status[{index}]"
+        status = f"doon_pipeline_status[{index}]"
         accepted = [f"{status} == 0"]
         command = Path(arguments[0]).name
         if command == "grep":
@@ -300,20 +300,20 @@ def render_pipeline(argv_lists: Sequence[Sequence[str]]) -> str:
             if not consumer_statuses:
                 continue
             consumer_check = " || ".join(
-                f"any_pipeline_status[{consumer}] == {value}" for value in consumer_statuses
+                f"doon_pipeline_status[{consumer}] == {value}" for value in consumer_statuses
             )
             conditions = [f"{status} == 141", f"({consumer_check})"]
             conditions.extend(
-                f"(any_pipeline_status[{middle}] == 0 || any_pipeline_status[{middle}] == 141)"
+                f"(doon_pipeline_status[{middle}] == 0 || doon_pipeline_status[{middle}] == 141)"
                 for middle in range(index + 1, consumer)
             )
             accepted.append("(" + " && ".join(conditions) + ")")
         lines.extend([
             "if ! (( " + " || ".join(accepted) + " )); then",
-            f"  printf 'any: pipeline stage {index + 1} ({command}) exited %s\\n' "
-            f'"${{any_pipeline_status[{index}]}}" >&2',
-            "  any_pipeline_failed=1",
+            f"  printf 'doon: pipeline stage {index + 1} ({command}) exited %s\\n' "
+            f'"${{doon_pipeline_status[{index}]}}" >&2',
+            "  doon_pipeline_failed=1",
             "fi",
         ])
-    lines.extend(['exit "$any_pipeline_failed"', ""])
+    lines.extend(['exit "$doon_pipeline_failed"', ""])
     return "\n".join(lines)

@@ -4,8 +4,8 @@ from pathlib import Path
 from click.testing import CliRunner
 import pytest
 
-from sheetbend_any import RecipeStore, __version__
-from sheetbend_any.cli import main
+from doon import RecipeStore, __version__
+from doon.cli import main
 
 
 def test_version_and_help_are_eager_and_offline(monkeypatch, tmp_path):
@@ -13,6 +13,7 @@ def test_version_and_help_are_eager_and_offline(monkeypatch, tmp_path):
     assert CliRunner().invoke(main, ["--version"]).output.strip() == __version__
     result = CliRunner().invoke(main, ["--help"])
     assert result.exit_code == 0 and "--dry-run" in result.output
+    assert result.output.startswith("Usage: doon ")
     assert "--no-overwrite" not in result.output
     assert not (tmp_path / "cache-base").exists()
 
@@ -23,7 +24,7 @@ def test_output_option_is_required():
 
 
 def test_plan_only_from_recipe_file_never_needs_sandbox_or_sheetbend(table, tmp_path, monkeypatch, cli_runner):
-    from sheetbend_any.sandbox import Sandbox
+    from doon.sandbox import Sandbox
     def forbidden(*args, **kwargs):
         pytest.fail("Plan-only must not execute or probe a sandbox")
     monkeypatch.setattr(Sandbox, "execute", forbidden)
@@ -39,7 +40,7 @@ def test_plan_only_from_recipe_file_never_needs_sandbox_or_sheetbend(table, tmp_
 
 
 def test_overwrite_refused_before_any_model_work(table, tmp_path, monkeypatch, cli_runner):
-    from sheetbend_any.compiler import SheetbendCompiler
+    from doon.compiler import SheetbendCompiler
     def forbidden(*args, **kwargs):
         pytest.fail("Existing output must be rejected before model generation")
     monkeypatch.setattr(SheetbendCompiler, "generate", forbidden)
@@ -76,12 +77,12 @@ def test_conflicting_modes_fail_before_work(options):
 
 
 def test_temporary_directory_envvar_reaches_doctor_without_extra_flags(tmp_path, monkeypatch):
-    import sheetbend_any.cli as cli
+    import doon.cli as cli
     from click.testing import CliRunner
 
     preferred = tmp_path / "work"
     preferred.mkdir()
-    monkeypatch.setenv("ANY_TEMPORARY_DIRECTORY", str(preferred))
+    monkeypatch.setenv("DOON_TEMPORARY_DIRECTORY", str(preferred))
     received = []
 
     class FakeSandbox:

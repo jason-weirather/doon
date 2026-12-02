@@ -29,7 +29,7 @@ def check_recipe(recipe: Recipe, sandbox: Sandbox, *, inventory: dict | None = N
     document = recipe.to_dict()
     sandbox.require_available()
     for case in document["tests"]:
-        with tempfile.TemporaryDirectory(prefix="any-fixture-", dir=sandbox.temporary_directory) as temporary:
+        with tempfile.TemporaryDirectory(prefix="doon-fixture-", dir=sandbox.temporary_directory) as temporary:
             root = Path(temporary).resolve()
             paths = []
             for index, requirement in enumerate(document["inputs"]):
@@ -55,7 +55,7 @@ def check_recipe(recipe: Recipe, sandbox: Sandbox, *, inventory: dict | None = N
                 with execute(
                     payload, inputs=paths, parameters=recipe.bind_parameters(case["parameters"]),
                     context={"now": FIXTURE_NOW, "input_names": [path.name for path in paths],
-                             "any_phase": "fixture"},
+                             "doon_phase": "fixture"},
                     output_suffix=SUFFIXES[document["output"]["format"]],
                     **({"inventory": inventory} if recipe.is_shell else {}),
                 ) as result:

@@ -156,7 +156,7 @@ def _validate_python(code: str) -> None:
     """Check the fallback's interface; operating-system confinement is still mandatory."""
     try:
         tree = ast.parse(code)
-        compile(tree, "<any-recipe>", "exec")
+        compile(tree, "<doon-recipe>", "exec")
     except (SyntaxError, ValueError, RecursionError) as exc:
         raise ContractError("Recipe is not a valid Python program.") from exc
     entries = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "run"]

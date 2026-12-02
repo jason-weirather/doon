@@ -1,6 +1,6 @@
 # Test and debug the command-pipeline update
 
-Run these from the `any` checkout with its Python 3.13+ environment active. Keep the
+Run these from the `doon` checkout with its Python 3.13+ environment active. Keep the
 existing Sheetbend 0.5 checkout/configuration. The patch does not require a new
 Sheetbend API, native function calling, or a second endpoint configuration.
 
@@ -10,8 +10,8 @@ Sheetbend API, native function calling, or a second endpoint configuration.
 python -m pip install -e '../sheetbend[llm]'
 python -m pip install -e '.[dev]'
 python -m pip check
-any --version
-any --list-tools
+doon --version
+doon --list-tools
 ```
 
 The version should be `0.2.0`. Tool metadata should show installed paths for `bash`,
@@ -23,8 +23,8 @@ Create a private directory for logs and test outputs:
 
 ```bash
 umask 077
-ANY_CHECK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/any-check.XXXXXX")
-printf 'Test files: %s\n' "$ANY_CHECK_DIR"
+DOON_CHECK_DIR=$(mktemp -d "${TMPDIR:-/tmp}/doon-check.XXXXXX")
+printf 'Test files: %s\n' "$DOON_CHECK_DIR"
 ```
 
 Leave it in place while investigating. Logs can contain filenames, model-generated
@@ -38,14 +38,14 @@ without disabling any sandbox checks:
 
 ```bash
 mkdir -p "$HOME/Scratch/Test"
-export ANY_TEMPORARY_DIRECTORY="$HOME/Scratch"
+export DOON_TEMPORARY_DIRECTORY="$HOME/Scratch"
 printf 'beta\nalpha\nbeta\n' > "$HOME/Scratch/Test/words.txt"
-any --doctor -vv
+doon --doctor -vv
 
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i "$HOME/Scratch/Test/words.txt" \
   -o "$HOME/Scratch/Test/unique.txt" --dryrun -vv
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i "$HOME/Scratch/Test/words.txt" \
   -o "$HOME/Scratch/Test/unique.txt" -v
 cat "$HOME/Scratch/Test/unique.txt"
@@ -53,9 +53,9 @@ cat "$HOME/Scratch/Test/unique.txt"
 
 The last `cat` should output `alpha` and `beta`, one per line. To rerun after
 successful publication, use `--overwrite` only for that explicit output.
-`ANY_TEMPORARY_DIRECTORY` is used only by the trusted coordinator, not
+`DOON_TEMPORARY_DIRECTORY` is used only by the trusted coordinator, not
 forwarded to the job. You can instead pass `--temporary-directory
-"$HOME/Scratch"` for an individual `any` invocation.
+"$HOME/Scratch"` for an individual `doon` invocation.
 
 The temporary workspaces are still separate, unique, mode-0700 directories
 that are removed on ordinary completion. They protect concurrent jobs and
@@ -73,9 +73,9 @@ subtree. The actual Mac `--doctor` canary still must pass before execution.
 ## 2. Check the actual OS boundary without a model
 
 ```bash
-any --doctor -vv \
-  > "$ANY_CHECK_DIR/doctor.json" \
-  2> "$ANY_CHECK_DIR/doctor.log"
+doon --doctor -vv \
+  > "$DOON_CHECK_DIR/doctor.json" \
+  2> "$DOON_CHECK_DIR/doctor.log"
 ```
 
 Success reports `python_canaries_passed` and `shell_canaries_passed` as true. The
@@ -92,28 +92,28 @@ separate coordinator-owned snapshot that workers cannot modify.
 ## 3. Test an authored native recipe, without Sheetbend
 
 ```bash
-any --recipe-file examples/sort-unique.recipe.json \
-  -i examples/words.txt -o "$ANY_CHECK_DIR/authored.txt" \
-  --dryrun --no-cache -vv 2> "$ANY_CHECK_DIR/authored-dryrun.log"
+doon --recipe-file examples/sort-unique.recipe.json \
+  -i examples/words.txt -o "$DOON_CHECK_DIR/authored.txt" \
+  --dryrun --no-cache -vv 2> "$DOON_CHECK_DIR/authored-dryrun.log"
 
-test ! -e "$ANY_CHECK_DIR/authored.txt"
+test ! -e "$DOON_CHECK_DIR/authored.txt"
 
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i examples/words.txt -o - --check --no-cache
 
-any --recipe-file examples/sort-unique.recipe.json \
-  -i examples/words.txt -o "$ANY_CHECK_DIR/authored.txt" \
-  --no-cache -v 2> "$ANY_CHECK_DIR/authored-run.log"
+doon --recipe-file examples/sort-unique.recipe.json \
+  -i examples/words.txt -o "$DOON_CHECK_DIR/authored.txt" \
+  --no-cache -v 2> "$DOON_CHECK_DIR/authored-run.log"
 
-printf 'alpha\nbeta\n' > "$ANY_CHECK_DIR/expected.txt"
-diff -u "$ANY_CHECK_DIR/expected.txt" "$ANY_CHECK_DIR/authored.txt"
+printf 'alpha\nbeta\n' > "$DOON_CHECK_DIR/expected.txt"
+diff -u "$DOON_CHECK_DIR/expected.txt" "$DOON_CHECK_DIR/authored.txt"
 ```
 
 Expected: dry-run creates no task output, `--check` reports one passing fixture,
 and `diff` is silent. The run log contains the actual confined `sort | uniq` payload
 plus its status handling. Normal success with `-o FILE` writes no task stdout.
 
-Confirm no-overwrite behavior by repeating the last `any` invocation without
+Confirm no-overwrite behavior by repeating the last `doon` invocation without
 `--overwrite`: it must fail, leaving the existing output unchanged. Adding
 `--overwrite` authorizes that exact file. This does not authorize overwriting an
 input; input replacement still requires `--modify`.
@@ -121,9 +121,9 @@ input; input replacement still requires `--modify`.
 Check the original Python path as well:
 
 ```bash
-any --recipe-file examples/filter-cd3.recipe.json \
+doon --recipe-file examples/filter-cd3.recipe.json \
   -i examples/cells.csv -o - --no-cache -v \
-  2> "$ANY_CHECK_DIR/python-run.log"
+  2> "$DOON_CHECK_DIR/python-run.log"
 ```
 
 Expected CSV rows: IDs `003` and `004`, in the original order.
@@ -134,27 +134,27 @@ Choose the existing source/model if defaults are not sufficient. Use the **same*
 selection options for all subsequent invocations:
 
 ```bash
-ANY_MODEL_ARGS=()
+DOON_MODEL_ARGS=()
 # Optional examples; replace these names with entries in your existing configuration:
-# ANY_MODEL_ARGS=(--source my-local-source --model my-model)
-# ANY_MODEL_ARGS+=(--config-path /path/to/sheetbend.toml)
+# DOON_MODEL_ARGS=(--source my-local-source --model my-model)
+# DOON_MODEL_ARGS+=(--config-path /path/to/sheetbend.toml)
 
-ANY_TASK='Sort the input lines in ascending order and remove duplicates. Write plain text.'
+DOON_TASK='Sort the input lines in ascending order and remove duplicates. Write plain text.'
 
-any "$ANY_TASK" "${ANY_MODEL_ARGS[@]}" \
-  -i examples/words.txt -o "$ANY_CHECK_DIR/generated.txt" \
-  --cache-directory "$ANY_CHECK_DIR/cache" \
+doon "$DOON_TASK" "${DOON_MODEL_ARGS[@]}" \
+  -i examples/words.txt -o "$DOON_CHECK_DIR/generated.txt" \
+  --cache-directory "$DOON_CHECK_DIR/cache" \
   --plan-only --regenerate -vvv \
-  2> "$ANY_CHECK_DIR/planning.log"
+  2> "$DOON_CHECK_DIR/planning.log"
 
-test ! -e "$ANY_CHECK_DIR/generated.txt"
+test ! -e "$DOON_CHECK_DIR/generated.txt"
 ```
 
 `--plan-only` makes model requests, validates/binds the candidate, and opens declared
 input roots. It does not require sandbox availability and does not probe output-parent
 writes. It has no path that executes a task or publishes a result.
 
-The log should identify installed `any`, Sheetbend, `llm`, and SDK versions; chosen
+The log should identify installed `doon`, Sheetbend, `llm`, and SDK versions; chosen
 source/model/scope; reasoning; request/schema/response sizes; round durations; and
 accepted recipe identity. Invalid candidates get a specific rejection and another
 round within the budget. `-vvv` additionally exposes bounded rejected response text
@@ -176,22 +176,22 @@ on metadata requests, but it is not a remedy for an endpoint or schema-support e
 ## 5. Reuse the candidate for dry-run, execution, and history
 
 ```bash
-any "$ANY_TASK" "${ANY_MODEL_ARGS[@]}" \
-  -i examples/words.txt -o "$ANY_CHECK_DIR/generated.txt" \
-  --cache-directory "$ANY_CHECK_DIR/cache" --dry-run -vv \
-  2> "$ANY_CHECK_DIR/generated-dryrun.log"
+doon "$DOON_TASK" "${DOON_MODEL_ARGS[@]}" \
+  -i examples/words.txt -o "$DOON_CHECK_DIR/generated.txt" \
+  --cache-directory "$DOON_CHECK_DIR/cache" --dry-run -vv \
+  2> "$DOON_CHECK_DIR/generated-dryrun.log"
 
-test ! -e "$ANY_CHECK_DIR/generated.txt"
+test ! -e "$DOON_CHECK_DIR/generated.txt"
 
-any "$ANY_TASK" "${ANY_MODEL_ARGS[@]}" \
-  -i examples/words.txt -o "$ANY_CHECK_DIR/generated.txt" \
-  --cache-directory "$ANY_CHECK_DIR/cache" -v \
-  2> "$ANY_CHECK_DIR/generated-run.log"
+doon "$DOON_TASK" "${DOON_MODEL_ARGS[@]}" \
+  -i examples/words.txt -o "$DOON_CHECK_DIR/generated.txt" \
+  --cache-directory "$DOON_CHECK_DIR/cache" -v \
+  2> "$DOON_CHECK_DIR/generated-run.log"
 
-diff -u "$ANY_CHECK_DIR/expected.txt" "$ANY_CHECK_DIR/generated.txt"
+diff -u "$DOON_CHECK_DIR/expected.txt" "$DOON_CHECK_DIR/generated.txt"
 
-any --history --cache-directory "$ANY_CHECK_DIR/cache" \
-  > "$ANY_CHECK_DIR/history.json"
+doon --history --cache-directory "$DOON_CHECK_DIR/cache" \
+  > "$DOON_CHECK_DIR/history.json"
 ```
 
 The dry-run should say it reused a cached recipe and passed preflight. It opens the
@@ -211,7 +211,7 @@ candidate; it is not needed for an ordinary rerun.
 After the simple flow works, try a CSV with quoted delimiters and embedded newlines:
 
 ```bash
-cat > "$ANY_CHECK_DIR/quoted.csv" <<'CSV'
+cat > "$DOON_CHECK_DIR/quoted.csv" <<'CSV'
 id,CD3,note
 a,5,"comma, inside"
 b,22,"quoted ""word"""
@@ -219,12 +219,12 @@ c,41,"two
 lines"
 CSV
 
-any 'Keep rows where numeric CD3 is greater than 20. Preserve columns, cell values, and row order. Handle quoted CSV and embedded newlines correctly. Write CSV.' \
-  "${ANY_MODEL_ARGS[@]}" -i "$ANY_CHECK_DIR/quoted.csv" \
-  -o "$ANY_CHECK_DIR/filtered.csv" --regenerate -vv \
-  2> "$ANY_CHECK_DIR/csv.log"
+doon 'Keep rows where numeric CD3 is greater than 20. Preserve columns, cell values, and row order. Handle quoted CSV and embedded newlines correctly. Write CSV.' \
+  "${DOON_MODEL_ARGS[@]}" -i "$DOON_CHECK_DIR/quoted.csv" \
+  -o "$DOON_CHECK_DIR/filtered.csv" --regenerate -vv \
+  2> "$DOON_CHECK_DIR/csv.log"
 
-python - "$ANY_CHECK_DIR/filtered.csv" <<'PY'
+python - "$DOON_CHECK_DIR/filtered.csv" <<'PY'
 import csv
 import sys
 with open(sys.argv[1], newline='') as handle:
@@ -264,7 +264,7 @@ free disk space, or semantic correctness.
 pytest
 ruff check .
 python -m pip wheel --no-deps --wheel-dir dist .
-ANY_REQUIRE_SANDBOX=1 ANY_REQUIRE_INFERENCE=1 pytest
+DOON_REQUIRE_SANDBOX=1 DOON_REQUIRE_INFERENCE=1 pytest
 ```
 
 The strict command requires actual supported OS confinement and the real

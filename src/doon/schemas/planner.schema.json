@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sheetbend-any:planner:1",
+  "$id": "urn:doon:planner:1",
   "title": "Bounded planning action",
   "type": "object",
   "additionalProperties": false,

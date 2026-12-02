@@ -9,11 +9,11 @@ from threading import Thread
 
 import pytest
 
-from sheetbend_any import Limits, Recipe, RecipeStore, Request, Sandbox, SheetbendCompiler
-from sheetbend_any.cli import main
-from sheetbend_any.errors import AnyError, GenerationError
+from doon import Limits, Recipe, RecipeStore, Request, Sandbox, SheetbendCompiler
+from doon.cli import main
+from doon.errors import DoonError, GenerationError
 
-if os.environ.get("ANY_REQUIRE_INFERENCE") == "1":
+if os.environ.get("DOON_REQUIRE_INFERENCE") == "1":
     import llm  # noqa: F401
     import openai  # noqa: F401
 else:
@@ -155,8 +155,8 @@ def test_actual_cli_plans_caches_preflights_and_executes_native_pipeline(tmp_pat
     try:
         report = Sandbox(limits=Limits(timeout_seconds=5)).doctor()
         assert report["shell_canaries_passed"]
-    except (AnyError, OSError) as exc:
-        if os.environ.get("ANY_REQUIRE_SANDBOX") == "1":
+    except (DoonError, OSError) as exc:
+        if os.environ.get("DOON_REQUIRE_SANDBOX") == "1":
             pytest.fail(f"Required native sandbox did not pass: {exc}")
         pytest.skip(f"Actual native sandbox unavailable: {exc}")
 
@@ -206,7 +206,7 @@ def test_actual_cli_plans_caches_preflights_and_executes_native_pipeline(tmp_pat
         assert record["backend"] in {"bubblewrap-seccomp", "macos-seatbelt"}
         assert {"bash", "sort", "uniq"}.issubset(record["tools"])
         assert record["tools"]["sort"]["identity"]
-        assert record["command"] in executed.stderr and "any_pipeline_status" in record["command"]
+        assert record["command"] in executed.stderr and "doon_pipeline_status" in record["command"]
         assert "Bound plan" not in executed.stderr and "Preflight candidate" not in executed.stderr
 
         history = cli_runner.invoke(main, ["--cache-directory", str(cache), "--history"])

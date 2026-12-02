@@ -7,10 +7,10 @@ import tempfile
 
 import pytest
 
-from sheetbend_any import Recipe
-from sheetbend_any.compiler import GeneratedRecipe
-from sheetbend_any.errors import ExecutionError
-from sheetbend_any.sandbox import Limits, StagedResult
+from doon import Recipe
+from doon.compiler import GeneratedRecipe
+from doon.errors import ExecutionError
+from doon.sandbox import Limits, StagedResult
 
 
 @pytest.fixture

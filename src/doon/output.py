@@ -110,7 +110,7 @@ def publish_output(path: Path, request: Request, *, stdout: BinaryIO | None = No
         raise ValueError("stdout must be omitted for a filesystem output.")
     destination = request.output_path
     parent_fd = os.open(destination.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-    temporary_name = ".any-" + uuid.uuid4().hex + ".tmp"
+    temporary_name = ".doon-" + uuid.uuid4().hex + ".tmp"
     created = False
     try:
         parent = os.fstat(parent_fd)

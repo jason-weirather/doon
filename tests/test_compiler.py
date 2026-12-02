@@ -8,9 +8,9 @@ from types import ModuleType, SimpleNamespace
 
 import pytest
 
-from sheetbend_any import Recipe, Request, SheetbendCompiler
-from sheetbend_any.errors import ContractError, GenerationError
-from sheetbend_any.diagnostics import bounded_visible, safe_exception_detail
+from doon import Recipe, Request, SheetbendCompiler
+from doon.errors import ContractError, GenerationError
+from doon.diagnostics import bounded_visible, safe_exception_detail
 
 
 def config_file(tmp_path, *, local=True):
@@ -176,7 +176,7 @@ def test_high_debug_response_is_bounded_and_marked_as_data(table, monkeypatch):
 
 
 def test_missing_command_is_candidate_feedback_not_unconfined_probe(table, monkeypatch):
-    from sheetbend_any import compiler as compiler_module
+    from doon import compiler as compiler_module
 
     seen = []
 
@@ -368,7 +368,7 @@ def test_local_wins_and_response_is_consumed_in_context(recipe, table, tmp_path,
     compiler = SheetbendCompiler(config_path=config_file(tmp_path), allow_institutional=True, reasoning="off")
     result = compiler.generate(Request.bind("filter", input_paths=[table], output_path="-"), [])
     assert seen[0][0] == "laptop"
-    assert seen[0][2] == {"reasoning": "off", "application": "any", "tool": "compile"}
+    assert seen[0][2] == {"reasoning": "off", "application": "doon", "tool": "compile"}
     assert result.provenance["scope"] == "local" and result.recipe.digest == Recipe(document).digest
     assert not state["open"]
 

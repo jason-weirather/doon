@@ -207,7 +207,7 @@ class Request:
         if probe_output and self.output_path is not None:
             parent = self.output_path.parent
             fd = None
-            names = [f".any-preflight-{secrets.token_hex(12)}" for _ in range(2)]
+            names = [f".doon-preflight-{secrets.token_hex(12)}" for _ in range(2)]
             created = []
             try:
                 fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
@@ -218,7 +218,7 @@ class Request:
                                  0o600, dir_fd=fd)
                 created.append(names[0])
                 try:
-                    os.write(handle, b"any-preflight\n")
+                    os.write(handle, b"doon-preflight\n")
                 finally:
                     os.close(handle)
                 if self.output_identity is None:

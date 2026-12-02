@@ -13,7 +13,7 @@ from .compiler import SheetbendCompiler
 from .command_plan import discover_commands
 from .diagnostics import bounded_visible, safe_exception_detail
 from .engine import Engine, Plan
-from .errors import AnyError
+from .errors import DoonError
 from .recipe import Recipe
 from .recipe_store import RecipeStore
 from .request import Request
@@ -41,7 +41,7 @@ def _parameters(values: tuple[tuple[str, str], ...]) -> dict[str, Any]:
     return result
 
 
-@click.command(context_settings={"show_default": True})
+@click.command(name="doon", context_settings={"show_default": True})
 @click.version_option(__version__, message="%(version)s")
 @click.argument("task", required=False)
 @click.option("--input-path", "-i", "input_paths", multiple=True, type=click.Path(path_type=Path), help="Read-only input file/directory. Repeat in the required order.")
@@ -62,12 +62,12 @@ def _parameters(values: tuple[tuple[str, str], ...]) -> dict[str, Any]:
 @click.option("--allow-institutional", is_flag=True, help="Permit institutional processing after local sources in selection priority.")
 @click.option("--allow-external", is_flag=True, help="Permit external processing after other allowed scopes. Never retries across scopes.")
 @click.option("--reasoning", type=click.Choice(["provider", "off", "on", "low", "medium", "high"]), default=None, show_default="Sheetbend model configuration")
-@click.option("--config-path", type=click.Path(path_type=Path), help="Select one Sheetbend configuration; any has no second endpoint registry.")
+@click.option("--config-path", type=click.Path(path_type=Path), help="Select one Sheetbend configuration; doon has no second endpoint registry.")
 @click.option("--sample-bytes", type=click.IntRange(0, 16384), default=4096, help="Maximum file preview bytes; zero is metadata-only. Global preview budget is 16 KiB.")
 @click.option("--planning-attempts", type=click.IntRange(1, 8), default=4, help="Maximum structured planning rounds, including discovery and candidate repairs; never retries transport errors.")
-@click.option("--cache-directory", type=click.Path(path_type=Path), default=None, show_default="XDG_CACHE_HOME/any or ~/.cache/any")
-@click.option("--no-cache", is_flag=True, help="Disable any recipe-cache reads/writes and run receipts. Sheetbend owns its separate runtime ledger.")
-@click.option("--temporary-directory", envvar="ANY_TEMPORARY_DIRECTORY", type=click.Path(path_type=Path, exists=True, file_okay=False), help="Existing parent for automatically cleaned private workspaces (or ANY_TEMPORARY_DIRECTORY).")
+@click.option("--cache-directory", type=click.Path(path_type=Path), default=None, show_default="XDG_CACHE_HOME/doon or ~/.cache/doon")
+@click.option("--no-cache", is_flag=True, help="Disable doon's recipe-cache reads/writes and run receipts. Sheetbend owns its separate runtime ledger.")
+@click.option("--temporary-directory", envvar="DOON_TEMPORARY_DIRECTORY", type=click.Path(path_type=Path, exists=True, file_okay=False), help="Existing parent for automatically cleaned private workspaces (or DOON_TEMPORARY_DIRECTORY).")
 @click.option("--timeout-seconds", type=click.FloatRange(min=0, min_open=True), default=_DEFAULTS.timeout_seconds, help="Worker wall-clock/CPU budget. Sheetbend owns generation timeouts.")
 @click.option("--memory-mib", type=click.IntRange(min=1), default=_DEFAULTS.memory_bytes // 1048576)
 @click.option("--output-mib", type=click.IntRange(min=1), default=_DEFAULTS.output_bytes // 1048576)
@@ -203,7 +203,7 @@ def main(
                 engine.execute(plan, stdout=click.get_binary_stream("stdout") if request.output_path is None else None)
         if save_recipe:
             store.save_name(save_recipe, plan.recipe)
-    except AnyError as exc:
+    except DoonError as exc:
         if verbose >= 2:
             event("Failure chain: " + safe_exception_detail(exc))
         if verbose >= 3:

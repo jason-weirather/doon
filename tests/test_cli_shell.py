@@ -8,12 +8,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from sheetbend_any import Recipe, Request
-from sheetbend_any import cli
-from sheetbend_any.command_plan import render_pipeline, resolve_pipeline
-from sheetbend_any.compiler import GeneratedRecipe
-from sheetbend_any.errors import ExecutionError, SandboxError
-from sheetbend_any.sandbox import StagedResult
+from doon import Recipe, Request
+from doon import cli
+from doon.command_plan import render_pipeline, resolve_pipeline
+from doon.compiler import GeneratedRecipe
+from doon.errors import ExecutionError, SandboxError
+from doon.sandbox import StagedResult
 
 
 @pytest.fixture
@@ -70,12 +70,12 @@ def shell_boundary_double(monkeypatch):
             script = render_pipeline(resolve_pipeline(
                 pipeline, visible_inputs, parameters, context, inventory=inventory,
             ))
-            if context.get("any_phase") == "fixture":
+            if context.get("doon_phase") == "fixture":
                 script = "# SYNTHETIC FIXTURE PAYLOAD\n" + script
             self._emit({
                 "event": "command", "level": 1, "script": script,
                 "inputs": visible_inputs, "preflight": preflight,
-                "phase": context.get("any_phase"),
+                "phase": context.get("doon_phase"),
             })
             return script, visible_inputs
 
@@ -92,9 +92,9 @@ def shell_boundary_double(monkeypatch):
             script, visible_inputs = self._command(pipeline, parameters, context, inventory)
             state["executions"].append({
                 "pipeline": pipeline, "script": script, "inputs": visible_inputs,
-                "phase": context.get("any_phase"),
+                "phase": context.get("doon_phase"),
             })
-            with tempfile.TemporaryDirectory(prefix="any-cli-authored-fixture-") as temporary:
+            with tempfile.TemporaryDirectory(prefix="doon-cli-authored-fixture-") as temporary:
                 output = Path(temporary) / ("result" + output_suffix)
                 output.write_bytes(state["output"])
                 if state["execution_failure"]:
@@ -181,7 +181,7 @@ def test_dryrun_does_io_and_boundary_preflight_without_candidate(
     assert shell_boundary_double["available_checks"] > 0
     assert len(shell_boundary_double["preflights"]) == 1
     assert shell_boundary_double["executions"] == []
-    assert not destination.exists() and not list(tmp_path.glob(".any-preflight-*"))
+    assert not destination.exists() and not list(tmp_path.glob(".doon-preflight-*"))
 
 
 def test_plan_only_compiles_with_unavailable_sandbox_without_write_probe(

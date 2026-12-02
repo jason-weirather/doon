@@ -29,7 +29,7 @@ _DDL = (
 def default_cache_directory() -> Path:
     xdg = os.environ.get("XDG_CACHE_HOME", "")
     base = Path(xdg) if xdg and Path(xdg).is_absolute() else Path.home() / ".cache"
-    return base / "any"
+    return base / "doon"
 
 
 class RecipeStore:

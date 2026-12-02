@@ -9,11 +9,11 @@ import subprocess
 from jsonschema import Draft202012Validator
 import pytest
 
-from sheetbend_any.command_plan import (
+from doon.command_plan import (
     COMMANDS, discover_commands, render_pipeline, resolve_pipeline, validate_pipeline,
 )
-from sheetbend_any.contracts import load_schema
-from sheetbend_any.errors import ContractError
+from doon.contracts import load_schema
+from doon.errors import ContractError
 
 
 def _run(pipeline, inputs=(), parameters=None, context=None):
@@ -221,7 +221,7 @@ def test_schema_prevents_shell_code_and_unexplained_python_fallback(recipe):
 
 
 def test_planner_schema_requires_complete_action_shapes():
-    path = Path(__file__).parents[1] / "src/sheetbend_any/schemas/planner.schema.json"
+    path = Path(__file__).parents[1] / "src/doon/schemas/planner.schema.json"
     schema = json.loads(path.read_text())
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema)

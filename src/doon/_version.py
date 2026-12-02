@@ -10,10 +10,10 @@ def _resolve_version() -> str:
     if project_file.is_file():
         with project_file.open("rb") as handle:
             project = tomllib.load(handle).get("project", {})
-        if project.get("name") == "sheetbend-any":
+        if project.get("name") == "doon":
             return project["version"]
     try:
-        return version("sheetbend-any")
+        return version("doon")
     except PackageNotFoundError:
         return "0+unknown"
 

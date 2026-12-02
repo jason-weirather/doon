@@ -113,7 +113,7 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sheetbend-any:plan:2",
+  "$id": "urn:doon:plan:2",
   "title": "Plan contract, versions 1 and 2",
   "allOf": [
     {

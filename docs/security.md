@@ -3,7 +3,7 @@
 ## Threat model
 
 Generated commands/code, input contents/names, imported recipe files, and cached code
-are untrusted. The caller, `any` coordinator, installed tools/runtime libraries,
+are untrusted. The caller, `doon` coordinator, installed tools/runtime libraries,
 Sheetbend configuration, native sandbox implementation, and OS/kernel are trusted.
 Host processes running as the same user must not concurrently mutate bound paths,
 private state, or the runtime installation. This is not a multi-tenant service or a
@@ -98,7 +98,7 @@ both the Seatbelt profile and the worker configuration. This avoids mismatched
 `/var` versus `/private/var` names. Ancestor and symlink-node traversal is
 metadata/existence-only; no recursive read of the parent temp directory or home
 is introduced. The same rules apply when the caller chooses a private workspace
-with `--temporary-directory` or `ANY_TEMPORARY_DIRECTORY`. Workspaces still use
+with `--temporary-directory` or `DOON_TEMPORARY_DIRECTORY`. Workspaces still use
 owner-only randomized per-run directories and cannot sit inside a declared
 input-directory grant. The environment setting is not forwarded to the worker.
 
@@ -222,7 +222,7 @@ read access may still affect filesystem access-time metadata.
 
 All task stdout is buffered until validation succeeds. After bytes enter a pipe,
 they cannot be recalled. No automatic retry follows a broken pipe. External shell
-redirection is owned by the calling shell, not by `any`.
+redirection is owned by the calling shell, not by `doon`.
 
 Run-receipt storage occurs after publication. If it fails, the error explicitly says
 that output was published. Cache bookkeeping failures must not imply rollback.
@@ -236,7 +236,7 @@ invocation rechecks its inputs/destination and applies confinement again.
 
 The cache contains plaintext generated code/descriptions, actual payloads, and run
 metadata. Raw previews/prompts are not separately retained, but model output may
-repeat their content. `--no-cache` disables `any` state, not the selected model's data
+repeat their content. `--no-cache` disables `doon` state, not the selected model's data
 handling or Sheetbend's separate runtime ledger. Successful history is bounded to
 100 receipts; it is not a durable audit trail.
 

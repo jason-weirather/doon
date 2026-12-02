@@ -1,12 +1,12 @@
-# any
+# doon
 
 Turn a request into ordinary commands, then keep a useful recipe for the next run.
 
 ```bash
-any "Sort the lines and remove duplicates" -i words.txt -o unique.txt -v
+doon "Sort the lines and remove duplicates" -i words.txt -o unique.txt -v
 ```
 
-`any` prefers a native command or Bash pipeline. It discovers supported installed
+`doon` prefers a native command or Bash pipeline. It discovers supported installed
 commands, gives that information to your existing Sheetbend model, and allows bounded
 planning rounds for lookups and corrections. A small Python standard-library program
 is a fallback when the available commands cannot express the task correctly.
@@ -16,9 +16,9 @@ and one staged result. Trusted code validates and publishes that result. A match
 cached request reuses the implementation, with fresh permissions and current input
 checks on every invocation.
 
-The repository is `any`; the distribution is `sheetbend-any`, its import package
-is `sheetbend_any`, and the executable is **`any`**. Version 0.2 adds native pipelines
-and keeps compatibility with explicit version-1 Python recipes. This remains an
+The repository, distribution, Python import package, and executable are all named
+**`doon`**. Version 0.2 adds native pipelines and keeps compatibility with explicit
+version-1 Python recipes. This remains an
 experimental implementation, not an independently audited security product. See
 [the execution contract](docs/security.md) and [the test and debugging guide](docs/testing.md).
 
@@ -30,35 +30,35 @@ checkout. With the two repositories beside one another:
 ```bash
 python -m pip install -e '../sheetbend[llm]'
 python -m pip install -e '.[dev]'
-any --version
+doon --version
 ```
 
 No Sheetbend code change or new connection registry is required. Integration uses
 `Registry.from_file`, source selection, `connect(requires={"json_schema"})`, and
-`model.prompt(..., schema=..., stream=False)`. The planning loop runs in `any`; it
+`model.prompt(..., schema=..., stream=False)`. The planning loop runs in `doon`; it
 does not require provider-native function calling. Transport failures stop the
 invocation rather than silently retrying or selecting another source.
 
 Linux requires Bubblewrap (`bwrap`) with `--size` support, `libseccomp.so.2`, and Bash
 for native pipelines. System tools are discovered from absolute `PATH` entries.
-`any` does not install packages or run tool binaries to probe their versions.
+`doon` does not install packages or run tool binaries to probe their versions.
 Unsupported runtimes fail closed. On macOS, the adapter uses `/usr/bin/sandbox-exec`;
 actual behavior must be checked on the target OS and Python distribution.
 
 ```bash
-any --list-tools
-any --doctor -vv
+doon --list-tools
+doon --doctor -vv
 ```
 
 ### macOS: work from ~/Scratch/Test
 
-You can keep your data and results in `~/Scratch/Test`, and have `any` make
+You can keep your data and results in `~/Scratch/Test`, and have `doon` make
 private scratch workspaces in `~/Scratch` instead of `/var/folders/...`:
 
 ```bash
 mkdir -p "$HOME/Scratch/Test"
-export ANY_TEMPORARY_DIRECTORY="$HOME/Scratch"
-any --doctor -vv
+export DOON_TEMPORARY_DIRECTORY="$HOME/Scratch"
+doon --doctor -vv
 ```
 
 Alternatively pass `--temporary-directory "$HOME/Scratch"` on individual
@@ -82,13 +82,13 @@ model. A failed boundary check must be resolved before execution.
 The included native recipe runs `sort` followed by `uniq`:
 
 ```bash
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i examples/words.txt -o - --dry-run -vv --no-cache
 
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i examples/words.txt -o - --check --no-cache
 
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i examples/words.txt -o - -v --no-cache
 ```
 
@@ -102,12 +102,12 @@ beta
 `-v` writes the actual Bash payload and its input bindings to stderr. The payload
 contains quoted, resolved paths and pipeline-status checks. On Linux its input paths
 are sandbox paths; a host-bound preview is labeled separately. Copying the payload
-outside `any` does not reproduce its confinement or publication rules.
+outside `doon` does not reproduce its confinement or publication rules.
 
 The version-1 Python example remains available:
 
 ```bash
-any --recipe-file examples/filter-cd3.recipe.json \
+doon --recipe-file examples/filter-cd3.recipe.json \
   -i examples/cells.csv -o - -v --no-cache
 ```
 
@@ -120,15 +120,15 @@ explicit override.
 
 ```bash
 # Model/contract diagnosis without requiring a working execution boundary.
-any "Sort the lines and remove duplicates" \
+doon "Sort the lines and remove duplicates" \
   -i examples/words.txt -o - --plan-only --regenerate -vv
 
 # Reuse that candidate and check actual IO plus the execution boundary.
-any "Sort the lines and remove duplicates" \
+doon "Sort the lines and remove duplicates" \
   -i examples/words.txt -o - --dry-run -vv
 
 # Reuse, check fixtures when present, execute, validate, and publish.
-any "Sort the lines and remove duplicates" \
+doon "Sort the lines and remove duplicates" \
   -i examples/words.txt -o - -v
 ```
 
@@ -172,7 +172,7 @@ The actual operation always uses the full bound inputs.
 
 Plans and diagnostic output go to stderr. Explicit inspection commands (`--doctor`,
 `--list-tools`, `--history`, `--list-recipes`, `--check`) return their JSON report on
-stdout. Capture a failing diagnostic run with `2> any-debug.log`. Headers and complete
+stdout. Capture a failing diagnostic run with `2> doon-debug.log`. Headers and complete
 provider requests are not logged; recognizable credentials are redacted, but model
 responses and paths can still contain sensitive content. Review logs before sharing.
 
@@ -221,18 +221,18 @@ grants are rejected. There is one output file, with no general deletion, bulk re
 append, or multi-file transaction mode.
 
 Even with `--modify`, originals stay read-only in the worker. Trusted publication
-handles replacement. With `any ... -o - > result.csv`, the calling shell owns that
-redirection; use `-o result.csv` for `any`'s no-overwrite protection.
+handles replacement. With `doon ... -o - > result.csv`, the calling shell owns that
+redirection; use `-o result.csv` for `doon`'s no-overwrite protection.
 
 ## Save and replay
 
 ```bash
-any --recipe-file examples/sort-unique.recipe.json \
+doon --recipe-file examples/sort-unique.recipe.json \
   -i examples/words.txt -o - --save-recipe unique-lines
 
-any --recipe unique-lines -i another.txt -o another-unique.txt -v
-any --list-recipes
-any --history
+doon --recipe unique-lines -i another.txt -o another-unique.txt -v
+doon --list-recipes
+doon --history
 ```
 
 Names identify immutable recipes, never permanent file permissions. A different
@@ -253,7 +253,7 @@ an instruction and binding facility, not a proof of arbitrary program time-purit
 
 ```python
 from pathlib import Path
-from sheetbend_any import Engine, Plan, Recipe, Request, Sandbox
+from doon import Engine, Plan, Recipe, Request, Sandbox
 
 request = Request.bind(None, input_paths=["examples/words.txt"], output_path="unique.txt")
 recipe = Recipe.from_json(Path("examples/sort-unique.recipe.json").read_bytes())
@@ -274,13 +274,19 @@ remain independent stages. The CLI uses these same implementations.
 
 ## State and limits
 
-State remains in `${XDG_CACHE_HOME:-$HOME/.cache}/any`, configurable with
+State is stored in `${XDG_CACHE_HOME:-$HOME/.cache}/doon`, configurable with
 `--cache-directory`. Its directory/database are private (0700/0600). Up to 256 unnamed
 recipes and 100 run receipts are retained; named recipes are not automatically
 removed. History is cache state, not a permanent audit log under `.config`.
-`--no-cache` disables all `any` cache reads/writes and receipts. Sheetbend owns its
+`--no-cache` disables all `doon` cache reads/writes and receipts. Sheetbend owns its
 separate runtime ledger. Generated code/descriptions can contain input data; this
 plaintext cache is not a secret vault.
+
+The project was previously distributed as `sheetbend-any` with the `any` command.
+Uninstall that distribution before installing this one from the renamed checkout:
+`python -m pip uninstall sheetbend-any`, then `python -m pip install -e '.[dev]'`.
+The old cache is not migrated or deleted automatically. The `DOON_` environment
+variables replace the former `ANY_` variables. Sheetbend configuration is unchanged.
 
 Defaults per worker: 30 seconds, 512 MiB memory, 64 MiB output/per-file size, 128 MiB
 scratch, and a supervised 64-process cap. Native tools with large virtual-memory
@@ -301,7 +307,7 @@ python -m pip install -e '.[dev]'
 pytest
 ruff check .
 python -m pip wheel --no-deps --wheel-dir dist .
-ANY_REQUIRE_SANDBOX=1 ANY_REQUIRE_INFERENCE=1 pytest
+DOON_REQUIRE_SANDBOX=1 DOON_REQUIRE_INFERENCE=1 pytest
 ```
 
 The strict gates turn unavailable integration into failures. Tests distinguish

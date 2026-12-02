@@ -1,4 +1,4 @@
-"""Public library workflow for any. Importing does not inspect inputs or contact a model."""
+"""Public library workflow for doon. Importing does not inspect inputs or contact a model."""
 
 from ._version import __version__
 from .compiler import SheetbendCompiler

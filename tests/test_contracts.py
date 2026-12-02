@@ -5,15 +5,20 @@ import tomllib
 from jsonschema import Draft202012Validator
 import pytest
 
-from sheetbend_any import Recipe, Request, __version__
-from sheetbend_any.contracts import load_schema
-from sheetbend_any.errors import ContractError
+from doon import Recipe, Request, __version__
+from doon.contracts import load_schema
+from doon.recipe_store import default_cache_directory
+from doon.errors import ContractError
 
 
 def test_packaged_schemas_and_single_authored_version(recipe):
     for name in ("recipe", "plan", "run", "planner"):
-        Draft202012Validator.check_schema(load_schema(name))
+        schema = load_schema(name)
+        Draft202012Validator.check_schema(schema)
+        assert schema["$id"].startswith(f"urn:doon:{name}:")
     project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
+    assert project["project"]["name"] == "doon"
+    assert project["project"]["scripts"] == {"doon": "doon.cli:main"}
     assert project["project"]["version"] == __version__
     assert recipe.digest == Recipe.from_json(json.dumps(recipe.to_dict())).digest
 
@@ -119,3 +124,11 @@ def test_fixture_timestamp_must_be_aware(recipe):
     data["tests"][0]["files"][0]["modified_at"] = "2026-01-01"
     with pytest.raises(ContractError, match="offset"):
         Recipe(data)
+
+
+def test_default_cache_directory_uses_doon_namespace(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
+    assert default_cache_directory() == tmp_path / "doon"
+    monkeypatch.delenv("XDG_CACHE_HOME")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    assert default_cache_directory() == tmp_path / ".cache" / "doon"

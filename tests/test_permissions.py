@@ -4,9 +4,9 @@ import stat
 
 import pytest
 
-from sheetbend_any import Request
-from sheetbend_any.errors import ContractError, PermissionError
-from sheetbend_any.output import publish_output, validate_output
+from doon import Request
+from doon.errors import ContractError, PermissionError
+from doon.output import publish_output, validate_output
 
 
 def test_new_output_never_modifies_input(table, tmp_path):
@@ -17,7 +17,7 @@ def test_new_output_never_modifies_input(table, tmp_path):
     publish_output(staged, request)
     assert table.read_bytes() == original
     assert request.output_path.read_bytes() == original
-    assert not list(tmp_path.glob(".any-*.tmp"))
+    assert not list(tmp_path.glob(".doon-*.tmp"))
 
 
 def test_existing_output_refused_before_work(table, tmp_path):
@@ -100,7 +100,7 @@ def test_no_overwrite_is_race_safe_at_publication(tmp_path, monkeypatch):
     with pytest.raises(PermissionError, match="appeared"):
         publish_output(candidate, request)
     assert out.read_text() == "theirs"
-    assert not list(tmp_path.glob(".any-*.tmp"))
+    assert not list(tmp_path.glob(".doon-*.tmp"))
 
 
 def test_parent_replacement_is_rejected(tmp_path):

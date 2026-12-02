@@ -9,12 +9,12 @@ import sys
 
 import pytest
 
-from sheetbend_any import Limits, Sandbox
-from sheetbend_any._sandbox.native import _load_commands
-from sheetbend_any._sandbox.platforms import linux_command, macos_profile, worker_environment
-from sheetbend_any.command_plan import discover_commands
-from sheetbend_any.errors import AnyError, ContractError, ExecutionError, SandboxError
-from sheetbend_any.sandbox import _snapshot_output, _supervise
+from doon import Limits, Sandbox
+from doon._sandbox.native import _load_commands
+from doon._sandbox.platforms import linux_command, macos_profile, worker_environment
+from doon.command_plan import discover_commands
+from doon.errors import DoonError, ContractError, ExecutionError, SandboxError
+from doon.sandbox import _snapshot_output, _supervise
 
 
 @pytest.fixture(scope="module")
@@ -23,8 +23,8 @@ def shell_sandbox():
     try:
         report = sandbox.doctor()
         assert report["shell_canaries_passed"]
-    except (AnyError, OSError) as exc:
-        if os.environ.get("ANY_REQUIRE_SANDBOX") == "1":
+    except (DoonError, OSError) as exc:
+        if os.environ.get("DOON_REQUIRE_SANDBOX") == "1":
             pytest.fail(f"Required shell sandbox did not pass: {exc}")
         pytest.skip(f"Actual shell sandbox unavailable: {exc}")
     return sandbox
@@ -108,7 +108,7 @@ def test_signal_failure_names_the_signal(tmp_path):
 
 
 def test_frozen_command_identity_change_is_rejected(monkeypatch):
-    monkeypatch.setattr("sheetbend_any.sandbox.require_backend", lambda: Path("/synthetic/bwrap"))
+    monkeypatch.setattr("doon.sandbox.require_backend", lambda: Path("/synthetic/bwrap"))
     inventory = discover_commands(["bash", "cat"])
     if not all(item["available"] for item in inventory.values()):
         pytest.skip("Bash/cat unavailable")
@@ -154,8 +154,8 @@ def test_snapshot_rejects_symlinks_and_oversized_files(tmp_path):
 
 
 def test_private_workspace_cannot_overlap_a_runtime_read_grant(monkeypatch, tmp_path):
-    monkeypatch.setattr("sheetbend_any.sandbox.require_backend", lambda: Path("/synthetic/bwrap"))
-    monkeypatch.setattr("sheetbend_any.sandbox.runtime_paths", lambda: ([tmp_path], []))
+    monkeypatch.setattr("doon.sandbox.require_backend", lambda: Path("/synthetic/bwrap"))
+    monkeypatch.setattr("doon.sandbox.runtime_paths", lambda: ([tmp_path], []))
     with pytest.raises(SandboxError, match="runtime read grant"):
         with Sandbox(temporary_directory=tmp_path).execute("unused", inputs=[], parameters={}, context={}):
             pytest.fail("Private publication snapshot would be exposed through a runtime grant")
@@ -194,7 +194,7 @@ def test_real_shell_seccomp_execs_script_and_preserves_denials(tmp_path):
         ctypes.CDLL("libseccomp.so.2")
     except OSError:
         pytest.skip("libseccomp not installed")
-    worker = Path(__file__).parents[1] / "src/sheetbend_any/_sandbox/worker.py"
+    worker = Path(__file__).parents[1] / "src/doon/_sandbox/worker.py"
     child = tmp_path / "child.py"
     child.write_text("""
 import errno, json, os, socket
@@ -231,7 +231,7 @@ def test_real_native_pipeline_stages_and_cleans_result(shell_sandbox, tmp_path):
     with shell_sandbox.execute_shell(pipeline, inputs=[source], parameters={}, context={}) as result:
         staged = result.path
         assert staged.read_bytes() == b"a\nb\n"
-        assert result.command and "any_pipeline_status" in result.command
+        assert result.command and "doon_pipeline_status" in result.command
         assert result.tools["cat"]["identity"]
         # Simulate an unseen descendant writing its retained output inode after
         # the context yields: validation/publication must still see frozen bytes.
@@ -305,9 +305,9 @@ def test_real_native_command_cannot_read_undeclared_file(shell_sandbox, tmp_path
 
 @pytest.mark.sandbox
 def test_real_native_pipeline_receives_no_ambient_secrets(shell_sandbox, monkeypatch):
-    monkeypatch.setenv("ANY_TEST_TOKEN", "private-canary")
+    monkeypatch.setenv("DOON_TEST_TOKEN", "private-canary")
     monkeypatch.setenv("BASH_ENV", "/unused-startup")
-    pipeline = [{"argv": ["awk", 'BEGIN { print ENVIRON["ANY_TEST_TOKEN"]; print ENVIRON["BASH_ENV"] }']}]
+    pipeline = [{"argv": ["awk", 'BEGIN { print ENVIRON["DOON_TEST_TOKEN"]; print ENVIRON["BASH_ENV"] }']}]
     with shell_sandbox.execute_shell(pipeline, inputs=[], parameters={}, context={}) as result:
         assert result.path.read_bytes() == b"\n\n"
 
@@ -323,7 +323,7 @@ def test_real_native_pipeline_timeout_never_yields(shell_sandbox):
 
 def test_macos_visible_inputs_match_exact_policy_grants_through_symlink(tmp_path):
     """Regression for /var -> /private/var style aliases on macOS."""
-    from sheetbend_any._sandbox.platforms import macos_visible_inputs
+    from doon._sandbox.platforms import macos_visible_inputs
 
     real = tmp_path / "real"
     real.mkdir()
@@ -367,7 +367,7 @@ def test_macos_metadata_for_executable_symlinks_is_exact_only(tmp_path):
 @pytest.mark.parametrize("kind", ["python", "shell"])
 def test_mac_worker_receives_same_real_path_as_policy(tmp_path, monkeypatch, kind):
     """Simulated macOS wiring test; no claim about native Seatbelt enforcement."""
-    import sheetbend_any.sandbox as sandbox_module
+    import doon.sandbox as sandbox_module
     import json
 
     real = tmp_path / "private" / "var"

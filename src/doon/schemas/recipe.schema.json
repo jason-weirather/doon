@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sheetbend-any:recipe:2",
+  "$id": "urn:doon:recipe:2",
   "title": "Confined command recipe, versions 1 and 2",
   "description": "Version 1 Python recipes remain accepted. Version 2 prefers native command pipelines; Python fallback requires a reason and fixtures. No recipe grants filesystem authority.",
   "oneOf": [

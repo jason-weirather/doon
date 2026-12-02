@@ -126,7 +126,7 @@
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:sheetbend-any:run:2",
+  "$id": "urn:doon:run:2",
   "title": "Run contract, versions 1 and 2",
   "description": "Input identities are metadata observations, not content hashes or recursive snapshots. published=false denotes a staged result not yet sent to the destination.",
   "allOf": [

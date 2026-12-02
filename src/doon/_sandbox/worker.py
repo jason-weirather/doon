@@ -151,7 +151,7 @@ def probe_boundary(config: dict, *, allow_children: bool = False) -> None:
                 if family == socket.AF_UNIX:
                     connection.connect(config["unix_canary"])
                 elif kind == socket.SOCK_DGRAM:
-                    connection.sendto(b"any-boundary-probe", ("127.0.0.1", config["tcp_port"]))
+                    connection.sendto(b"doon-boundary-probe", ("127.0.0.1", config["tcp_port"]))
                 else:
                     connection.connect(("127.0.0.1", config["tcp_port"]))
         expect_denied(connect)
@@ -240,8 +240,8 @@ def main() -> int:
                 print(f"Shell pipeline failed ({detail}).", file=sys.stderr)
                 return 1
             return 0
-        namespace = {"__name__": "__any_recipe__"}
-        exec(compile(config["code"], "<any-recipe>", "exec"), namespace)
+        namespace = {"__name__": "__doon_recipe__"}
+        exec(compile(config["code"], "<doon-recipe>", "exec"), namespace)
         namespace["run"](
             [Path(path) for path in config["inputs"]], Path(config["output"]),
             config["parameters"], config["context"],
