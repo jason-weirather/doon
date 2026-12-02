@@ -1,0 +1,474 @@
+{
+  "examples": [
+    {
+      "example": "log-top",
+      "fixture": "main",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "10.0.0.1\t2\n10.0.0.2\t2\n",
+      "provenance": {
+        "source": "studio",
+        "model": "Qwen3.8-27B-oQ6e-mtp",
+        "scope": "local",
+        "reasoning": {
+          "schema_version": 1,
+          "source": "studio",
+          "model": "Qwen3.8-27B-oQ6e-mtp",
+          "requested": "off",
+          "selected": "off",
+          "origin": "caller",
+          "control": "chat_template_kwargs",
+          "parameter": "chat_template_kwargs.enable_thinking",
+          "value": false
+        },
+        "sheetbend_version": "0.8.0",
+        "runtime_versions": {
+          "python": "3.14.10",
+          "sheetbend": "0.8.0",
+          "llm": "0.35",
+          "openai": "3.61.0"
+        },
+        "planning_attempts": 3,
+        "planning_history": [
+          {
+            "attempt": 1,
+            "action": "tools",
+            "commands": [
+              "gzip",
+              "sort",
+              "awk"
+            ]
+          },
+          {
+            "attempt": 2,
+            "action": "rejected",
+            "reason": "Pipeline refers to an undeclared parameter."
+          }
+        ],
+        "generated_at": "2026-12-02T02:39:40.000063+00:00"
+      },
+      "inference_seconds": 24.611850749934092,
+      "recipe": {
+        "kind": "shell",
+        "pipeline": [
+          {
+            "argv": [
+              "gzip",
+              "-cd",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "-",
+              "'$2 >= 500 && $2 <= 599 {count[$1]++} END {for (ip in count) printf ip chr(9) count[ip] chr(10)}'"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k2,2nr",
+              "-k1,1"
+            ]
+          },
+          {
+            "argv": [
+              "head",
+              "-n",
+              "3"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "description": "The two inputs are well-formed gzip-compressed TSV logs with columns ip, status, route and no header. Combine both, keep HTTP status 500 through 599, count per IP, sort by descending count then IP lexicographically, and print at most three rows as IP<TAB>count, without a header.",
+        "code": "",
+        "fallback_reason": "",
+        "parameters": {},
+        "tests": [],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "text",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "text",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        }
+      },
+      "stages": 4,
+      "error": "ExecutionError",
+      "detail": "Confined worker exited with status 1. /usr/bin/awk: syntax error at source line 1\n context is\n\t >>> ' <<< \n/usr/bin/awk: bailing out at source line 1\ndoon: pipeline stage 2 (awk) exited 2\nShell pipeline failed (status 1).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 24.799442833056673
+    },
+    {
+      "example": "log-top",
+      "fixture": "no-errors",
+      "workflow": "live",
+      "ok": false,
+      "published": true,
+      "expected": "",
+      "provenance": {
+        "source": "studio",
+        "model": "Qwen3.8-27B-oQ6e-mtp",
+        "scope": "local",
+        "reasoning": {
+          "schema_version": 1,
+          "source": "studio",
+          "model": "Qwen3.8-27B-oQ6e-mtp",
+          "requested": "off",
+          "selected": "off",
+          "origin": "caller",
+          "control": "chat_template_kwargs",
+          "parameter": "chat_template_kwargs.enable_thinking",
+          "value": false
+        },
+        "sheetbend_version": "0.8.0",
+        "runtime_versions": {
+          "python": "3.14.10",
+          "sheetbend": "0.8.0",
+          "llm": "0.35",
+          "openai": "3.61.0"
+        },
+        "planning_attempts": 2,
+        "planning_history": [
+          {
+            "attempt": 1,
+            "action": "tools",
+            "commands": [
+              "gzip",
+              "awk",
+              "sort"
+            ]
+          }
+        ],
+        "generated_at": "2026-12-02T02:39:43.672766+00:00"
+      },
+      "inference_seconds": 3.4843180410098284,
+      "recipe": {
+        "kind": "shell",
+        "pipeline": [
+          {
+            "argv": [
+              "gzip",
+              "-cd",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "gzip",
+              "-cd",
+              {
+                "input": 1
+              }
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "description": "The two inputs are well-formed gzip-compressed TSV logs with columns ip, status, route and no header. Combine both, keep HTTP status 500 through 599, count per IP, sort by descending count then IP lexicographically, and print at most three rows as IP<TAB>count, without a header.",
+        "code": "",
+        "fallback_reason": "",
+        "parameters": {},
+        "tests": [],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "text",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "text",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        }
+      },
+      "stages": 2,
+      "backend": "macos-seatbelt",
+      "actual": "x\t600\t/a\n",
+      "inputs_unchanged": true,
+      "seconds": 3.63681129203178
+    },
+    {
+      "example": "json-latency",
+      "fixture": "main",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "billing\t2\t200.0\nsearch\t1\t90.0\n",
+      "provenance": {
+        "source": "studio",
+        "model": "Qwen3.8-27B-oQ6e-mtp",
+        "scope": "local",
+        "reasoning": {
+          "schema_version": 1,
+          "source": "studio",
+          "model": "Qwen3.8-27B-oQ6e-mtp",
+          "requested": "off",
+          "selected": "off",
+          "origin": "caller",
+          "control": "chat_template_kwargs",
+          "parameter": "chat_template_kwargs.enable_thinking",
+          "value": false
+        },
+        "sheetbend_version": "0.8.0",
+        "runtime_versions": {
+          "python": "3.14.10",
+          "sheetbend": "0.8.0",
+          "llm": "0.35",
+          "openai": "3.61.0"
+        },
+        "planning_attempts": 2,
+        "planning_history": [
+          {
+            "attempt": 1,
+            "action": "tools",
+            "commands": [
+              "gzip",
+              "awk",
+              "sort",
+              "uniq"
+            ]
+          }
+        ],
+        "generated_at": "2026-12-02T02:39:50.827321+00:00"
+      },
+      "inference_seconds": 7.001585915917531,
+      "recipe": {
+        "kind": "shell",
+        "pipeline": [
+          {
+            "argv": [
+              "gzip",
+              "-cd",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-v",
+              "P=0",
+              "BEGIN{OFS=chr(9)}",
+              "NR>0{if(length($0)==0)next;svc=substr($0,index($0,~svc=1?0:1)+1);st=substr($0,index($0,~st=1?0:1)+1);lat=substr($0,index($0,~lat=1?0:1)+1)}",
+              "$0"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-t",
+              "{param:delim}",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "uniq"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "description": "The input is gzip-compressed NDJSON, one object per line, with service, status, latency_ms. Keep events with status >=500. For each service output service<TAB>count<TAB>mean_latency_ms rounded to one decimal; sort by descending count then service. No header.",
+        "code": "",
+        "fallback_reason": "",
+        "parameters": {},
+        "tests": [],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "text",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        }
+      },
+      "stages": 4,
+      "error": "ExecutionError",
+      "detail": "Confined worker exited with status 1. /usr/bin/awk: calling undefined function chr\n source line number 1\nsort: {param:delim}: Invalid argument\ndoon: pipeline stage 2 (awk) exited 2\ndoon: pipeline stage 3 (sort) exited 2\nShell pipeline failed (status 1).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 7.164879250107333
+    },
+    {
+      "example": "json-latency",
+      "fixture": "tie-and-decimal",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "a\t1\t2.5\nz\t1\t1.5\n",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Invalid recipe at <root>: violates oneOf. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 4.800557000096887
+    },
+    {
+      "example": "nul-inventory",
+      "fixture": "main",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "3\n",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Invalid recipe at <root>: violates oneOf. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 3.6713741670828313
+    },
+    {
+      "example": "nul-inventory",
+      "fixture": "empty",
+      "workflow": "live",
+      "ok": false,
+      "published": true,
+      "expected": "0\n",
+      "provenance": {
+        "source": "studio",
+        "model": "Qwen3.8-27B-oQ6e-mtp",
+        "scope": "local",
+        "reasoning": {
+          "schema_version": 1,
+          "source": "studio",
+          "model": "Qwen3.8-27B-oQ6e-mtp",
+          "requested": "off",
+          "selected": "off",
+          "origin": "caller",
+          "control": "chat_template_kwargs",
+          "parameter": "chat_template_kwargs.enable_thinking",
+          "value": false
+        },
+        "sheetbend_version": "0.8.0",
+        "runtime_versions": {
+          "python": "3.14.10",
+          "sheetbend": "0.8.0",
+          "llm": "0.35",
+          "openai": "3.61.0"
+        },
+        "planning_attempts": 2,
+        "planning_history": [
+          {
+            "attempt": 1,
+            "action": "tools",
+            "commands": [
+              "find"
+            ]
+          }
+        ],
+        "generated_at": "2026-12-02T02:40:03.429995+00:00"
+      },
+      "inference_seconds": 3.963877208996564,
+      "recipe": {
+        "kind": "shell",
+        "pipeline": [
+          {
+            "argv": [
+              "find",
+              {
+                "input": 0
+              },
+              "-type",
+              "f",
+              "-name",
+              "*.tsv",
+              "-print0"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "-s",
+              "0",
+              "1"
+            ]
+          },
+          {
+            "argv": [
+              "wc",
+              "-l"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "-cd",
+              "0-9"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "description": "Recursively count regular files whose basename ends .tsv in the declared directory, including hidden files. Filenames can contain spaces or newlines; directories ending .tsv must not count. Output only the decimal count and a newline.",
+        "code": "",
+        "fallback_reason": "",
+        "parameters": {},
+        "tests": [],
+        "inputs": [
+          {
+            "kind": "directory",
+            "format": "directory",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        }
+      },
+      "stages": 4,
+      "backend": "macos-seatbelt",
+      "actual": "0",
+      "inputs_unchanged": true,
+      "seconds": 4.128144916845486
+    }
+  ],
+  "guards": [
+    {
+      "guard": "archive-extraction",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "nested-xargs",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "find-delete",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "nonfinite-csv",
+      "ok": true,
+      "executed": true,
+      "published": false
+    }
+  ],
+  "ok": false
+}

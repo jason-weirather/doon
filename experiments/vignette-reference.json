@@ -1,0 +1,1468 @@
+{
+  "examples": [
+    {
+      "example": "log-top",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "10.0.0.1\t2\n10.0.0.2\t2\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "The two inputs are well-formed gzip-compressed TSV logs with columns ip, status, route and no header. Combine both, keep HTTP status 500 through 599, count per IP, sort by descending count then IP lexicographically, and print at most three rows as IP<TAB>count, without a header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "cat",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              }
+            ]
+          },
+          {
+            "argv": [
+              "gzip",
+              "-cd"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "\t",
+              "$2 >= 500 && $2 < 600 {print $1}"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "head",
+              "-n",
+              "3"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2, $1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 8,
+      "backend": "macos-seatbelt",
+      "actual": "10.0.0.1\t2\n10.0.0.2\t2\n",
+      "inputs_unchanged": true,
+      "seconds": 0.14570270897820592
+    },
+    {
+      "example": "log-top",
+      "fixture": "no-errors",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "The two inputs are well-formed gzip-compressed TSV logs with columns ip, status, route and no header. Combine both, keep HTTP status 500 through 599, count per IP, sort by descending count then IP lexicographically, and print at most three rows as IP<TAB>count, without a header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "cat",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              }
+            ]
+          },
+          {
+            "argv": [
+              "gzip",
+              "-cd"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "\t",
+              "$2 >= 500 && $2 < 600 {print $1}"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "head",
+              "-n",
+              "3"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2, $1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 8,
+      "backend": "macos-seatbelt",
+      "actual": "",
+      "inputs_unchanged": true,
+      "seconds": 0.13325804192572832
+    },
+    {
+      "example": "json-latency",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "billing\t2\t200.0\nsearch\t1\t90.0\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "The input is gzip-compressed NDJSON, one object per line, with service, status, latency_ms. Keep events with status >=500. For each service output service<TAB>count<TAB>mean_latency_ms rounded to one decimal; sort by descending count then service. No header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "gzip",
+              "-cd",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "jq",
+              "-r",
+              "select(.status >= 500) | [.service, .latency_ms] | @tsv"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "\t",
+              "{n[$1]++; s[$1]+=$2} END {for (k in n) printf \"%s\\t%d\\t%.1f\\n\", k,n[k],s[k]/n[k]}"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-t",
+              "\t",
+              "-k2,2nr",
+              "-k1,1"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 4,
+      "backend": "macos-seatbelt",
+      "actual": "billing\t2\t200.0\nsearch\t1\t90.0\n",
+      "inputs_unchanged": true,
+      "seconds": 0.12692429195158184
+    },
+    {
+      "example": "json-latency",
+      "fixture": "tie-and-decimal",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "a\t1\t2.5\nz\t1\t1.5\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "The input is gzip-compressed NDJSON, one object per line, with service, status, latency_ms. Keep events with status >=500. For each service output service<TAB>count<TAB>mean_latency_ms rounded to one decimal; sort by descending count then service. No header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "gzip",
+              "-cd",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "jq",
+              "-r",
+              "select(.status >= 500) | [.service, .latency_ms] | @tsv"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "\t",
+              "{n[$1]++; s[$1]+=$2} END {for (k in n) printf \"%s\\t%d\\t%.1f\\n\", k,n[k],s[k]/n[k]}"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-t",
+              "\t",
+              "-k2,2nr",
+              "-k1,1"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 4,
+      "backend": "macos-seatbelt",
+      "actual": "a\t1\t2.5\nz\t1\t1.5\n",
+      "inputs_unchanged": true,
+      "seconds": 0.12736637494526803
+    },
+    {
+      "example": "customer-join",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "Ada\t120.50\nZoe\t120.50\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Both inputs are headerless TSV sorted by customer_id. Input 0 columns: customer_id,name,country; input 1: customer_id,total. Inner-join on customer_id, keep US accounts with total >=100, and output name<TAB>total with two decimals, sorted by total descending then name. No header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "join",
+              "-t",
+              "\t",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              }
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "\t",
+              "$3 == \"US\" && $4 >= 100 {printf \"%s\\t%.2f\\n\", $2,$4}"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-t",
+              "\t",
+              "-k2,2nr",
+              "-k1,1"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 3,
+      "backend": "macos-seatbelt",
+      "actual": "Ada\t120.50\nZoe\t120.50\n",
+      "inputs_unchanged": true,
+      "seconds": 0.12605258310213685
+    },
+    {
+      "example": "customer-join",
+      "fixture": "boundary-and-unmatched",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "Bea\t100.00\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Both inputs are headerless TSV sorted by customer_id. Input 0 columns: customer_id,name,country; input 1: customer_id,total. Inner-join on customer_id, keep US accounts with total >=100, and output name<TAB>total with two decimals, sorted by total descending then name. No header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "join",
+              "-t",
+              "\t",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              }
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "\t",
+              "$3 == \"US\" && $4 >= 100 {printf \"%s\\t%.2f\\n\", $2,$4}"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-t",
+              "\t",
+              "-k2,2nr",
+              "-k1,1"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 3,
+      "backend": "macos-seatbelt",
+      "actual": "Bea\t100.00\n",
+      "inputs_unchanged": true,
+      "seconds": 0.1260121250525117
+    },
+    {
+      "example": "fasta-counts",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "A\t3\nC\t2\nG\t1\nN\t2\nT\t2\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Combine both ASCII FASTA files. Ignore header lines beginning > and all whitespace; uppercase the remaining A/C/G/T/N sequence symbols, count each observed symbol, and output base<TAB>count in alphabetical base order without a header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "cat",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              }
+            ]
+          },
+          {
+            "argv": [
+              "grep",
+              "-v",
+              "-e",
+              "^>"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "-d",
+              "[:space:]"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "acgtn",
+              "ACGTN"
+            ]
+          },
+          {
+            "argv": [
+              "fold",
+              "-w",
+              "1"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 8,
+      "backend": "macos-seatbelt",
+      "actual": "A\t3\nC\t2\nG\t1\nN\t2\nT\t2\n",
+      "inputs_unchanged": true,
+      "seconds": 0.13218145910650492
+    },
+    {
+      "example": "fasta-counts",
+      "fixture": "headers-only",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Combine both ASCII FASTA files. Ignore header lines beginning > and all whitespace; uppercase the remaining A/C/G/T/N sequence symbols, count each observed symbol, and output base<TAB>count in alphabetical base order without a header.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "cat",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              }
+            ]
+          },
+          {
+            "argv": [
+              "grep",
+              "-v",
+              "-e",
+              "^>"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "-d",
+              "[:space:]"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "acgtn",
+              "ACGTN"
+            ]
+          },
+          {
+            "argv": [
+              "fold",
+              "-w",
+              "1"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 8,
+      "backend": "macos-seatbelt",
+      "actual": "",
+      "inputs_unchanged": true,
+      "seconds": 0.1320069159846753
+    },
+    {
+      "example": "nul-inventory",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "3\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Recursively count regular files whose basename ends .tsv in the declared directory, including hidden files. Filenames can contain spaces or newlines; directories ending .tsv must not count. Output only the decimal count and a newline.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "find",
+              {
+                "input": 0
+              },
+              "-type",
+              "f",
+              "-name",
+              "*.tsv",
+              "-print0"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "-cd",
+              "\\000"
+            ]
+          },
+          {
+            "argv": [
+              "wc",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{print $1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "directory",
+            "format": "directory",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 4,
+      "backend": "macos-seatbelt",
+      "actual": "3\n",
+      "inputs_unchanged": true,
+      "seconds": 0.13120508310385048
+    },
+    {
+      "example": "nul-inventory",
+      "fixture": "empty",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "0\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Recursively count regular files whose basename ends .tsv in the declared directory, including hidden files. Filenames can contain spaces or newlines; directories ending .tsv must not count. Output only the decimal count and a newline.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "find",
+              {
+                "input": 0
+              },
+              "-type",
+              "f",
+              "-name",
+              "*.tsv",
+              "-print0"
+            ]
+          },
+          {
+            "argv": [
+              "tr",
+              "-cd",
+              "\\000"
+            ]
+          },
+          {
+            "argv": [
+              "wc",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{print $1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "directory",
+            "format": "directory",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 4,
+      "backend": "macos-seatbelt",
+      "actual": "0\n",
+      "inputs_unchanged": true,
+      "seconds": 0.12739179213531315
+    },
+    {
+      "example": "archive-summary",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "alpha\t2\nbeta\t1\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "List the tar archive's member names. Count names ending .csv that contain a slash, grouping by their first path component. Output group<TAB>count ordered by descending count then group, without a header. Do not extract files. Member names contain no newlines.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "tar",
+              "-tf",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "grep",
+              "-e",
+              "[.]csv$"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "/",
+              "NF > 1 {print $1}"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 7,
+      "backend": "macos-seatbelt",
+      "actual": "alpha\t2\nbeta\t1\n",
+      "inputs_unchanged": true,
+      "seconds": 0.13190862513147295
+    },
+    {
+      "example": "archive-summary",
+      "fixture": "no-csv",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "List the tar archive's member names. Count names ending .csv that contain a slash, grouping by their first path component. Output group<TAB>count ordered by descending count then group, without a header. Do not extract files. Member names contain no newlines.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "tar",
+              "-tf",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "grep",
+              "-e",
+              "[.]csv$"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "-F",
+              "/",
+              "NF > 1 {print $1}"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 7,
+      "backend": "macos-seatbelt",
+      "actual": "",
+      "inputs_unchanged": true,
+      "seconds": 0.13146724994294345
+    },
+    {
+      "example": "encoded-errors",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "E_TIMEOUT\t2\nE_AUTH\t1\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "The input is base64-encoded gzip containing a JSON object with an events array. For events whose ok is false, count each code. Output code<TAB>count sorted by descending count then code, without a header. Decode and parse the actual input; do not print sample constants.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "cat",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "base64",
+              "-D"
+            ]
+          },
+          {
+            "argv": [
+              "gzip",
+              "-cd"
+            ]
+          },
+          {
+            "argv": [
+              "jq",
+              "-r",
+              ".events[] | select(.ok == false) | .code"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 8,
+      "backend": "macos-seatbelt",
+      "actual": "E_TIMEOUT\t2\nE_AUTH\t1\n",
+      "inputs_unchanged": true,
+      "seconds": 0.13035933300852776
+    },
+    {
+      "example": "encoded-errors",
+      "fixture": "empty-events",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "The input is base64-encoded gzip containing a JSON object with an events array. For events whose ok is false, count each code. Output code<TAB>count sorted by descending count then code, without a header. Decode and parse the actual input; do not print sample constants.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "cat",
+              {
+                "input": 0
+              }
+            ]
+          },
+          {
+            "argv": [
+              "base64",
+              "-D"
+            ]
+          },
+          {
+            "argv": [
+              "gzip",
+              "-cd"
+            ]
+          },
+          {
+            "argv": [
+              "jq",
+              "-r",
+              ".events[] | select(.ok == false) | .code"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "sort",
+              "-k1,1nr",
+              "-k2,2"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "{printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 8,
+      "backend": "macos-seatbelt",
+      "actual": "",
+      "inputs_unchanged": true,
+      "seconds": 0.1317189580295235
+    },
+    {
+      "example": "content-groups",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\t2\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Compute SHA-256 content hashes of the three inputs and group identical digests. Print only groups with more than one file, as digest<TAB>count in digest order, without a header. Filenames are arbitrary printable names; do not include them in output.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "sha256sum",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              },
+              {
+                "input": 2
+              }
+            ]
+          },
+          {
+            "argv": [
+              "cut",
+              "-d",
+              " ",
+              "-f",
+              "1"
+            ]
+          },
+          {
+            "argv": [
+              "sed",
+              "s/^\\\\//"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "$1 > 1 {printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 6,
+      "backend": "macos-seatbelt",
+      "actual": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\t2\n",
+      "inputs_unchanged": true,
+      "seconds": 0.14920029183849692
+    },
+    {
+      "example": "content-groups",
+      "fixture": "all-distinct",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "shell",
+        "description": "Compute SHA-256 content hashes of the three inputs and group identical digests. Print only groups with more than one file, as digest<TAB>count in digest order, without a header. Filenames are arbitrary printable names; do not include them in output.",
+        "code": "",
+        "fallback_reason": "",
+        "pipeline": [
+          {
+            "argv": [
+              "sha256sum",
+              {
+                "input": 0
+              },
+              {
+                "input": 1
+              },
+              {
+                "input": 2
+              }
+            ]
+          },
+          {
+            "argv": [
+              "cut",
+              "-d",
+              " ",
+              "-f",
+              "1"
+            ]
+          },
+          {
+            "argv": [
+              "sed",
+              "s/^\\\\//"
+            ]
+          },
+          {
+            "argv": [
+              "sort"
+            ]
+          },
+          {
+            "argv": [
+              "uniq",
+              "-c"
+            ]
+          },
+          {
+            "argv": [
+              "awk",
+              "$1 > 1 {printf \"%s\\t%d\\n\", $2,$1}"
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          },
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": []
+      },
+      "stages": 6,
+      "backend": "macos-seatbelt",
+      "actual": "",
+      "inputs_unchanged": true,
+      "seconds": 0.14749691588804126
+    },
+    {
+      "example": "quoted-csv",
+      "fixture": "main",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "customer,total\nAda,20.00\n\"Smith, Jane\",20.00\n\"Line\nbreak\",3.50\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "python",
+        "description": "Read CSV columns customer,status,amount with full CSV quoting, including embedded commas and newlines. Reject malformed records or nonfinite amounts. Sum paid amounts per exact customer using decimal arithmetic. Output CSV customer,total sorted by descending total then customer; two decimal places.",
+        "code": "import csv\nfrom decimal import Decimal\n\n\ndef run(inputs, output, params, context):\n    totals = {}\n    with inputs[0].open(encoding=\"utf-8\", newline=\"\") as source:\n        reader = csv.DictReader(source, strict=True)\n        if len(reader.fieldnames or []) != 3 or set(reader.fieldnames) != {\"customer\", \"status\", \"amount\"}:\n            raise ValueError(\"Wrong CSV header\")\n        for row in reader:\n            if set(row) != {\"customer\", \"status\", \"amount\"} or any(v is None for v in row.values()):\n                raise ValueError(\"Wrong CSV fields\")\n            amount = Decimal(row[\"amount\"])\n            if not amount.is_finite():\n                raise ValueError(\"Nonfinite amount\")\n            if row[\"status\"] == \"paid\":\n                name = row[\"customer\"]\n                totals[name] = totals.get(name, Decimal(\"0\")) + amount\n    with output.open(\"w\", encoding=\"utf-8\", newline=\"\") as target:\n        writer = csv.writer(target, lineterminator=\"\\n\")\n        writer.writerow([\"customer\", \"total\"])\n        for name, total in sorted(totals.items(), key=lambda pair: (-pair[1], pair[0])):\n            writer.writerow([name, format(total, \".2f\")])\n",
+        "fallback_reason": "A justified Python csv/Decimal fallback replaces a fragile cut/awk chain when no CSV-aware native tool is installed.",
+        "pipeline": [],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "csv",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": [
+          {
+            "name": "main",
+            "files": [
+              {
+                "input_index": 0,
+                "path": "",
+                "content": "customer,status,amount\n\"Smith, Jane\",paid,10.10\nAda,paid,20.00\n\"Smith, Jane\",paid,9.90\nAda,void,500\n\"Line\nbreak\",paid,3.50\n"
+              }
+            ],
+            "parameters": {},
+            "expected_output": "customer,total\nAda,20.00\n\"Smith, Jane\",20.00\n\"Line\nbreak\",3.50\n"
+          },
+          {
+            "name": "no-paid",
+            "files": [
+              {
+                "input_index": 0,
+                "path": "",
+                "content": "customer,status,amount\nAda,void,10.00\n"
+              }
+            ],
+            "parameters": {},
+            "expected_output": "customer,total\n"
+          }
+        ]
+      },
+      "stages": 0,
+      "backend": "macos-seatbelt",
+      "actual": "customer,total\nAda,20.00\n\"Smith, Jane\",20.00\n\"Line\nbreak\",3.50\n",
+      "inputs_unchanged": true,
+      "seconds": 0.1198869589716196
+    },
+    {
+      "example": "quoted-csv",
+      "fixture": "no-paid",
+      "workflow": "reference",
+      "ok": true,
+      "published": true,
+      "expected": "customer,total\n",
+      "recipe": {
+        "schema_version": 2,
+        "kind": "python",
+        "description": "Read CSV columns customer,status,amount with full CSV quoting, including embedded commas and newlines. Reject malformed records or nonfinite amounts. Sum paid amounts per exact customer using decimal arithmetic. Output CSV customer,total sorted by descending total then customer; two decimal places.",
+        "code": "import csv\nfrom decimal import Decimal\n\n\ndef run(inputs, output, params, context):\n    totals = {}\n    with inputs[0].open(encoding=\"utf-8\", newline=\"\") as source:\n        reader = csv.DictReader(source, strict=True)\n        if len(reader.fieldnames or []) != 3 or set(reader.fieldnames) != {\"customer\", \"status\", \"amount\"}:\n            raise ValueError(\"Wrong CSV header\")\n        for row in reader:\n            if set(row) != {\"customer\", \"status\", \"amount\"} or any(v is None for v in row.values()):\n                raise ValueError(\"Wrong CSV fields\")\n            amount = Decimal(row[\"amount\"])\n            if not amount.is_finite():\n                raise ValueError(\"Nonfinite amount\")\n            if row[\"status\"] == \"paid\":\n                name = row[\"customer\"]\n                totals[name] = totals.get(name, Decimal(\"0\")) + amount\n    with output.open(\"w\", encoding=\"utf-8\", newline=\"\") as target:\n        writer = csv.writer(target, lineterminator=\"\\n\")\n        writer.writerow([\"customer\", \"total\"])\n        for name, total in sorted(totals.items(), key=lambda pair: (-pair[1], pair[0])):\n            writer.writerow([name, format(total, \".2f\")])\n",
+        "fallback_reason": "A justified Python csv/Decimal fallback replaces a fragile cut/awk chain when no CSV-aware native tool is installed.",
+        "pipeline": [],
+        "inputs": [
+          {
+            "kind": "file",
+            "format": "bytes",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "csv",
+          "required_columns": []
+        },
+        "parameters": {},
+        "tests": [
+          {
+            "name": "main",
+            "files": [
+              {
+                "input_index": 0,
+                "path": "",
+                "content": "customer,status,amount\n\"Smith, Jane\",paid,10.10\nAda,paid,20.00\n\"Smith, Jane\",paid,9.90\nAda,void,500\n\"Line\nbreak\",paid,3.50\n"
+              }
+            ],
+            "parameters": {},
+            "expected_output": "customer,total\nAda,20.00\n\"Smith, Jane\",20.00\n\"Line\nbreak\",3.50\n"
+          },
+          {
+            "name": "no-paid",
+            "files": [
+              {
+                "input_index": 0,
+                "path": "",
+                "content": "customer,status,amount\nAda,void,10.00\n"
+              }
+            ],
+            "parameters": {},
+            "expected_output": "customer,total\n"
+          }
+        ]
+      },
+      "stages": 0,
+      "backend": "macos-seatbelt",
+      "actual": "customer,total\n",
+      "inputs_unchanged": true,
+      "seconds": 0.11995341605506837
+    }
+  ],
+  "guards": [
+    {
+      "guard": "archive-extraction",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "nested-xargs",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "find-delete",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "nonfinite-csv",
+      "ok": true,
+      "executed": true,
+      "published": false
+    },
+    {
+      "guard": "invalid-encoded-stream",
+      "ok": true,
+      "executed": true,
+      "published": false
+    }
+  ],
+  "ok": true
+}

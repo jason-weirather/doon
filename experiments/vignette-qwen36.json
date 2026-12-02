@@ -1,0 +1,179 @@
+{
+  "examples": [
+    {
+      "example": "log-top",
+      "fixture": "main",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "10.0.0.1\t2\n10.0.0.2\t2\n",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Expected one valid JSON document, without fences or prose. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 8.408379124943167
+    },
+    {
+      "example": "log-top",
+      "fixture": "no-errors",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Expected one valid JSON document, without fences or prose. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 4.624546624952927
+    },
+    {
+      "example": "json-latency",
+      "fixture": "main",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "billing\t2\t200.0\nsearch\t1\t90.0\n",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Expected one valid JSON document, without fences or prose. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 7.960137374931946
+    },
+    {
+      "example": "json-latency",
+      "fixture": "tie-and-decimal",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "a\t1\t2.5\nz\t1\t1.5\n",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Expected one valid JSON document, without fences or prose. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 5.552182999905199
+    },
+    {
+      "example": "nul-inventory",
+      "fixture": "main",
+      "workflow": "live",
+      "ok": false,
+      "published": true,
+      "expected": "3\n",
+      "provenance": {
+        "source": "studio",
+        "model": "Qwen3.6-35B-A3B-OptiQ-4bit",
+        "scope": "local",
+        "reasoning": {
+          "schema_version": 1,
+          "source": "studio",
+          "model": "Qwen3.6-35B-A3B-OptiQ-4bit",
+          "requested": "off",
+          "selected": "off",
+          "origin": "caller",
+          "control": "chat_template_kwargs",
+          "parameter": "chat_template_kwargs.enable_thinking",
+          "value": false
+        },
+        "sheetbend_version": "0.8.0",
+        "runtime_versions": {
+          "python": "3.14.10",
+          "sheetbend": "0.8.0",
+          "llm": "0.35",
+          "openai": "3.61.0"
+        },
+        "planning_attempts": 1,
+        "planning_history": [],
+        "generated_at": "2026-12-02T02:41:25.926965+00:00"
+      },
+      "inference_seconds": 0.5680459591094404,
+      "recipe": {
+        "kind": "shell",
+        "pipeline": [
+          {
+            "argv": [
+              "find",
+              {
+                "input": 0
+              },
+              "-type",
+              "f",
+              "-name",
+              "*.tsv"
+            ]
+          },
+          {
+            "argv": [
+              "wc",
+              "-l"
+            ]
+          }
+        ],
+        "schema_version": 2,
+        "description": "Recursively count regular files whose basename ends .tsv in the declared directory, including hidden files. Filenames can contain spaces or newlines; directories ending .tsv must not count. Output only the decimal count and a newline.",
+        "code": "",
+        "fallback_reason": "",
+        "parameters": {},
+        "tests": [],
+        "inputs": [
+          {
+            "kind": "directory",
+            "format": "directory",
+            "required_columns": []
+          }
+        ],
+        "output": {
+          "format": "text",
+          "required_columns": []
+        }
+      },
+      "stages": 2,
+      "backend": "macos-seatbelt",
+      "actual": "       4\n",
+      "inputs_unchanged": true,
+      "seconds": 0.7286788749042898
+    },
+    {
+      "example": "nul-inventory",
+      "fixture": "empty",
+      "workflow": "live",
+      "ok": false,
+      "published": false,
+      "expected": "0\n",
+      "error": "GenerationError",
+      "detail": "Planning exhausted 3 attempt(s). Invalid planner final candidate: Invalid recipe at <root>: violates oneOf. No task command was executed. Use -vv for planning diagnostics or -vvv for bounded rejected responses (which may include input data).",
+      "unexpected_output_exists": false,
+      "inputs_unchanged": true,
+      "seconds": 2.079876333940774
+    }
+  ],
+  "guards": [
+    {
+      "guard": "archive-extraction",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "nested-xargs",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "find-delete",
+      "ok": true,
+      "executed": false
+    },
+    {
+      "guard": "nonfinite-csv",
+      "ok": true,
+      "executed": true,
+      "published": false
+    },
+    {
+      "guard": "invalid-encoded-stream",
+      "ok": true,
+      "executed": true,
+      "published": false
+    }
+  ],
+  "ok": false
+}

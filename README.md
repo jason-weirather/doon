@@ -319,3 +319,7 @@ Live System One experiments and independently authored synthetic workloads are i
 `experiments/`. See [the assessment](docs/system-one-assessment.md) for reproducible
 commands, measured results, and remaining limits. These experiments use fresh plans
 and the public Sheetbend task API; they do not change the default production planner.
+
+For realistic inputs, tested multistage chains and live planning results, see the
+[complex workflow vignette](docs/vignette.md). Reproduce its fixtures and confined
+executions with `PYTHONPATH=src python experiments/vignette.py --output /tmp/doon-vignette.json`.
